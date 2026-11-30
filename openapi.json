@@ -21230,7 +21230,7 @@
     },
     "/v1/slurm/checkpoints/deprecate/{id}": {
       "patch": {
-        "description": "Marks checkpoint as deprecated, so that they can be removed on next internal state cleanup",
+        "description": "Has the cluster's `cedana-slurm` daemon delete the checkpoint's files, then marks the checkpoint deprecated.\nThe checkpoint is kept if its files could not be deleted.",
         "operationId": "deprecate",
         "parameters": [
           {
@@ -21254,6 +21254,16 @@
             },
             "description": "Successfully deprecated checkpoint and returns id"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Invalid UUID provided"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -21262,7 +21272,17 @@
                 }
               }
             },
-            "description": "Failed to find checkpoint from id"
+            "description": "Checkpoint not found or already deprecated"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Checkpoint is at a local path, is still being persisted, or has files but no cluster to delete them from"
           },
           "4XX": {
             "content": {
@@ -21283,6 +21303,26 @@
               }
             },
             "description": "Failed to connect/execute request against db"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Daemon could not delete the checkpoint"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "No daemon on the cluster answered in time"
           },
           "5XX": {
             "content": {
