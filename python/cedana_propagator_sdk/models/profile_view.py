@@ -23,7 +23,9 @@ class ProfileView(DeploymentProfile, Parsable):
     ready_replicas: Optional[int] = None
     # How the newest worker started: "restore" or "cold"; null with no worker.
     start_kind: Optional[str] = None
-    # "serving", "starting" or "scaled_to_zero".
+    # While "starting", what the wake waits on, from the newest worker pod: "waiting_for_node"(not scheduled yet), "fetching" (image and weights) or "starting_worker" (restore orcold start, then the frontend). Null in every other state.
+    starting_phase: Optional[str] = None
+    # "serving", "draining", "starting" or "scaled_to_zero".
     state: Optional[str] = None
     
     @staticmethod
@@ -53,6 +55,7 @@ class ProfileView(DeploymentProfile, Parsable):
             "policy": lambda n : setattr(self, 'policy', n.get_object_value(EffectivePolicy)),
             "ready_replicas": lambda n : setattr(self, 'ready_replicas', n.get_int_value()),
             "start_kind": lambda n : setattr(self, 'start_kind', n.get_str_value()),
+            "starting_phase": lambda n : setattr(self, 'starting_phase', n.get_str_value()),
             "state": lambda n : setattr(self, 'state', n.get_str_value()),
         }
         super_fields = super().get_field_deserializers()
@@ -72,6 +75,7 @@ class ProfileView(DeploymentProfile, Parsable):
         writer.write_object_value("policy", self.policy)
         writer.write_int_value("ready_replicas", self.ready_replicas)
         writer.write_str_value("start_kind", self.start_kind)
+        writer.write_str_value("starting_phase", self.starting_phase)
         writer.write_str_value("state", self.state)
     
 

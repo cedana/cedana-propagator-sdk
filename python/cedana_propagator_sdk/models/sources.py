@@ -22,6 +22,8 @@ class Sources(AdditionalDataHolder, Parsable):
     never_park: Optional[Source] = None
     # The priority property
     priority: Optional[Source] = None
+    # The queue_timeout_seconds property
+    queue_timeout_seconds: Optional[Source] = None
     # The schedules property
     schedules: Optional[Source] = None
     
@@ -51,6 +53,7 @@ class Sources(AdditionalDataHolder, Parsable):
             "min_replicas": lambda n : setattr(self, 'min_replicas', n.get_enum_value(Source)),
             "never_park": lambda n : setattr(self, 'never_park', n.get_enum_value(Source)),
             "priority": lambda n : setattr(self, 'priority', n.get_enum_value(Source)),
+            "queue_timeout_seconds": lambda n : setattr(self, 'queue_timeout_seconds', n.get_enum_value(Source)),
             "schedules": lambda n : setattr(self, 'schedules', n.get_enum_value(Source)),
         }
         return fields
@@ -68,6 +71,7 @@ class Sources(AdditionalDataHolder, Parsable):
         writer.write_enum_value("min_replicas", self.min_replicas)
         writer.write_enum_value("never_park", self.never_park)
         writer.write_enum_value("priority", self.priority)
+        writer.write_enum_value("queue_timeout_seconds", self.queue_timeout_seconds)
         writer.write_enum_value("schedules", self.schedules)
         writer.write_additional_data_value(self.additional_data)
     

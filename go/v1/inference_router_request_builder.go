@@ -39,6 +39,12 @@ func NewInferenceRouterRequestBuilder(rawUrl string, requestAdapter i2ae4187f7da
 	return NewInferenceRouterRequestBuilderInternal(urlParams, requestAdapter)
 }
 
+// Load the load property
+// returns a *InferenceRouterLoadRequestBuilder when successful
+func (m *InferenceRouterRequestBuilder) Load() *InferenceRouterLoadRequestBuilder {
+	return NewInferenceRouterLoadRequestBuilderInternal(m.BaseRequestBuilder.PathParameters, m.BaseRequestBuilder.RequestAdapter)
+}
+
 // Resolve the resolve property
 // returns a *InferenceRouterResolveRequestBuilder when successful
 func (m *InferenceRouterRequestBuilder) Resolve() *InferenceRouterResolveRequestBuilder {

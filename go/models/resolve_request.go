@@ -23,6 +23,8 @@ type ResolveRequest struct {
 	queued_requests *int64
 	// The request_id property
 	request_id *string
+	// The calling gateway replica, as in its load reports; its own rows are left out ofthe queue count, since `queued_requests` already holds them.
+	router_id *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID
 }
 
 // NewResolveRequest instantiates a new ResolveRequest and sets the default values.
@@ -120,6 +122,16 @@ func (m *ResolveRequest) GetFieldDeserializers() map[string]func(i878a80d2330e89
 		}
 		return nil
 	}
+	res["router_id"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetUUIDValue()
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			m.SetRouterId(val)
+		}
+		return nil
+	}
 	return res
 }
 
@@ -145,6 +157,12 @@ func (m *ResolveRequest) GetQueuedRequests() *int64 {
 // returns a *string when successful
 func (m *ResolveRequest) GetRequestId() *string {
 	return m.request_id
+}
+
+// GetRouterId gets the router_id property value. The calling gateway replica, as in its load reports; its own rows are left out ofthe queue count, since `queued_requests` already holds them.
+// returns a *UUID when successful
+func (m *ResolveRequest) GetRouterId() *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID {
+	return m.router_id
 }
 
 // Serialize serializes information the current object
@@ -181,6 +199,12 @@ func (m *ResolveRequest) Serialize(writer i878a80d2330e89d26896388a3f487eef27b0a
 	}
 	{
 		err := writer.WriteStringValue("request_id", m.GetRequestId())
+		if err != nil {
+			return err
+		}
+	}
+	{
+		err := writer.WriteUUIDValue("router_id", m.GetRouterId())
 		if err != nil {
 			return err
 		}
@@ -229,6 +253,11 @@ func (m *ResolveRequest) SetRequestId(value *string) {
 	m.request_id = value
 }
 
+// SetRouterId sets the router_id property value. The calling gateway replica, as in its load reports; its own rows are left out ofthe queue count, since `queued_requests` already holds them.
+func (m *ResolveRequest) SetRouterId(value *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID) {
+	m.router_id = value
+}
+
 type ResolveRequestable interface {
 	i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.AdditionalDataHolder
 	i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.Parsable
@@ -238,10 +267,12 @@ type ResolveRequestable interface {
 	GetPreferredProfileId() *string
 	GetQueuedRequests() *int64
 	GetRequestId() *string
+	GetRouterId() *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID
 	SetActiveStreamsByProfile(value ResolveRequest_active_streams_by_profileable)
 	SetAuthorizationId(value *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID)
 	SetLogicalModel(value *string)
 	SetPreferredProfileId(value *string)
 	SetQueuedRequests(value *int64)
 	SetRequestId(value *string)
+	SetRouterId(value *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID)
 }

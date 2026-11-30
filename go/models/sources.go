@@ -20,6 +20,8 @@ type Sources struct {
 	never_park *Source
 	// The priority property
 	priority *Source
+	// The queue_timeout_seconds property
+	queue_timeout_seconds *Source
 	// The schedules property
 	schedules *Source
 }
@@ -97,6 +99,16 @@ func (m *Sources) GetFieldDeserializers() map[string]func(i878a80d2330e89d268963
 		}
 		return nil
 	}
+	res["queue_timeout_seconds"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetEnumValue(ParseSource)
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			m.SetQueueTimeoutSeconds(val.(*Source))
+		}
+		return nil
+	}
 	res["schedules"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
 		val, err := n.GetEnumValue(ParseSource)
 		if err != nil {
@@ -140,6 +152,12 @@ func (m *Sources) GetPriority() *Source {
 	return m.priority
 }
 
+// GetQueueTimeoutSeconds gets the queue_timeout_seconds property value. The queue_timeout_seconds property
+// returns a *Source when successful
+func (m *Sources) GetQueueTimeoutSeconds() *Source {
+	return m.queue_timeout_seconds
+}
+
 // GetSchedules gets the schedules property value. The schedules property
 // returns a *Source when successful
 func (m *Sources) GetSchedules() *Source {
@@ -179,6 +197,13 @@ func (m *Sources) Serialize(writer i878a80d2330e89d26896388a3f487eef27b0a0e6c010
 	if m.GetPriority() != nil {
 		cast := (*m.GetPriority()).String()
 		err := writer.WriteStringValue("priority", &cast)
+		if err != nil {
+			return err
+		}
+	}
+	if m.GetQueueTimeoutSeconds() != nil {
+		cast := (*m.GetQueueTimeoutSeconds()).String()
+		err := writer.WriteStringValue("queue_timeout_seconds", &cast)
 		if err != nil {
 			return err
 		}
@@ -229,6 +254,11 @@ func (m *Sources) SetPriority(value *Source) {
 	m.priority = value
 }
 
+// SetQueueTimeoutSeconds sets the queue_timeout_seconds property value. The queue_timeout_seconds property
+func (m *Sources) SetQueueTimeoutSeconds(value *Source) {
+	m.queue_timeout_seconds = value
+}
+
 // SetSchedules sets the schedules property value. The schedules property
 func (m *Sources) SetSchedules(value *Source) {
 	m.schedules = value
@@ -242,11 +272,13 @@ type Sourcesable interface {
 	GetMinReplicas() *Source
 	GetNeverPark() *Source
 	GetPriority() *Source
+	GetQueueTimeoutSeconds() *Source
 	GetSchedules() *Source
 	SetIdleSeconds(value *Source)
 	SetMaxReplicas(value *Source)
 	SetMinReplicas(value *Source)
 	SetNeverPark(value *Source)
 	SetPriority(value *Source)
+	SetQueueTimeoutSeconds(value *Source)
 	SetSchedules(value *Source)
 }

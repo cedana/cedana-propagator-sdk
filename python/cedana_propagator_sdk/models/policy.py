@@ -30,6 +30,8 @@ class Policy(AdditionalDataHolder, Parsable):
     never_park: Optional[bool] = None
     # The priority property
     priority: Optional[Priority] = None
+    # Seconds the gateway holds a request for a model that is not ready, then answers 503.
+    queue_timeout_seconds: Optional[int] = None
     # The schedules property
     schedules: Optional[list[ScheduleWindow]] = None
     
@@ -63,6 +65,7 @@ class Policy(AdditionalDataHolder, Parsable):
             "min_replicas": lambda n : setattr(self, 'min_replicas', n.get_int_value()),
             "never_park": lambda n : setattr(self, 'never_park', n.get_bool_value()),
             "priority": lambda n : setattr(self, 'priority', n.get_enum_value(Priority)),
+            "queue_timeout_seconds": lambda n : setattr(self, 'queue_timeout_seconds', n.get_int_value()),
             "schedules": lambda n : setattr(self, 'schedules', n.get_collection_of_object_values(ScheduleWindow)),
         }
         return fields
@@ -82,6 +85,7 @@ class Policy(AdditionalDataHolder, Parsable):
         writer.write_int_value("min_replicas", self.min_replicas)
         writer.write_bool_value("never_park", self.never_park)
         writer.write_enum_value("priority", self.priority)
+        writer.write_int_value("queue_timeout_seconds", self.queue_timeout_seconds)
         writer.write_collection_of_object_values("schedules", self.schedules)
         writer.write_additional_data_value(self.additional_data)
     

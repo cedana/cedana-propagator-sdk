@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .authorize.authorize_request_builder import AuthorizeRequestBuilder
     from .config.config_request_builder import ConfigRequestBuilder
+    from .load.load_request_builder import LoadRequestBuilder
     from .resolve.resolve_request_builder import ResolveRequestBuilder
     from .telemetry.telemetry_request_builder import TelemetryRequestBuilder
 
@@ -41,6 +42,15 @@ class RouterRequestBuilder(BaseRequestBuilder):
         from .config.config_request_builder import ConfigRequestBuilder
 
         return ConfigRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def load(self) -> LoadRequestBuilder:
+        """
+        The load property
+        """
+        from .load.load_request_builder import LoadRequestBuilder
+
+        return LoadRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def resolve(self) -> ResolveRequestBuilder:

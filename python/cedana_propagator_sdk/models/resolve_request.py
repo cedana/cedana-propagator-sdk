@@ -25,6 +25,8 @@ class ResolveRequest(AdditionalDataHolder, Parsable):
     queued_requests: Optional[int] = None
     # The request_id property
     request_id: Optional[str] = None
+    # The calling gateway replica, as in its load reports; its own rows are left out ofthe queue count, since `queued_requests` already holds them.
+    router_id: Optional[UUID] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ResolveRequest:
@@ -53,6 +55,7 @@ class ResolveRequest(AdditionalDataHolder, Parsable):
             "preferred_profile_id": lambda n : setattr(self, 'preferred_profile_id', n.get_str_value()),
             "queued_requests": lambda n : setattr(self, 'queued_requests', n.get_int_value()),
             "request_id": lambda n : setattr(self, 'request_id', n.get_str_value()),
+            "router_id": lambda n : setattr(self, 'router_id', n.get_uuid_value()),
         }
         return fields
     
@@ -70,6 +73,7 @@ class ResolveRequest(AdditionalDataHolder, Parsable):
         writer.write_str_value("preferred_profile_id", self.preferred_profile_id)
         writer.write_int_value("queued_requests", self.queued_requests)
         writer.write_str_value("request_id", self.request_id)
+        writer.write_uuid_value("router_id", self.router_id)
         writer.write_additional_data_value(self.additional_data)
     
 

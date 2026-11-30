@@ -24,6 +24,8 @@ class EffectivePolicy(AdditionalDataHolder, Parsable):
     never_park: Optional[bool] = None
     # The priority property
     priority: Optional[Priority] = None
+    # The queue_timeout_seconds property
+    queue_timeout_seconds: Optional[int] = None
     # The schedules property
     schedules: Optional[list[ScheduleWindow]] = None
     # The sources property
@@ -61,6 +63,7 @@ class EffectivePolicy(AdditionalDataHolder, Parsable):
             "min_replicas": lambda n : setattr(self, 'min_replicas', n.get_int_value()),
             "never_park": lambda n : setattr(self, 'never_park', n.get_bool_value()),
             "priority": lambda n : setattr(self, 'priority', n.get_enum_value(Priority)),
+            "queue_timeout_seconds": lambda n : setattr(self, 'queue_timeout_seconds', n.get_int_value()),
             "schedules": lambda n : setattr(self, 'schedules', n.get_collection_of_object_values(ScheduleWindow)),
             "sources": lambda n : setattr(self, 'sources', n.get_object_value(Sources)),
             "team": lambda n : setattr(self, 'team', n.get_str_value()),
@@ -80,6 +83,7 @@ class EffectivePolicy(AdditionalDataHolder, Parsable):
         writer.write_int_value("min_replicas", self.min_replicas)
         writer.write_bool_value("never_park", self.never_park)
         writer.write_enum_value("priority", self.priority)
+        writer.write_int_value("queue_timeout_seconds", self.queue_timeout_seconds)
         writer.write_collection_of_object_values("schedules", self.schedules)
         writer.write_object_value("sources", self.sources)
         writer.write_str_value("team", self.team)

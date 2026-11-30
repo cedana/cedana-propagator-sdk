@@ -6,6 +6,7 @@ package models
 import (
 	i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22 "github.com/google/uuid"
 	i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91 "github.com/microsoft/kiota-abstractions-go/serialization"
+	i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e "time"
 )
 
 type DeploymentProfile struct {
@@ -35,10 +36,14 @@ type DeploymentProfile struct {
 	min_replicas *int32
 	// The namespace property
 	namespace *string
+	// Set while a park to zero drains: gateways send it no new stream, and the next reconcilepass removes its pods unless a request took it back.
+	park_pending_at *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time
 	// The profile_id property
 	profile_id *string
 	// The profile_revision property
 	profile_revision *string
+	// When it first served after its last scale-up; its idle time counts from here.
+	ready_at *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time
 	// The scale_down_idle_seconds property
 	scale_down_idle_seconds *int64
 	// A ModelSpec, or with "kind": "container" a ContainerSpec
@@ -234,6 +239,16 @@ func (m *DeploymentProfile) GetFieldDeserializers() map[string]func(i878a80d2330
 		}
 		return nil
 	}
+	res["park_pending_at"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetTimeValue()
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			m.SetParkPendingAt(val)
+		}
+		return nil
+	}
 	res["profile_id"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
 		val, err := n.GetStringValue()
 		if err != nil {
@@ -251,6 +266,16 @@ func (m *DeploymentProfile) GetFieldDeserializers() map[string]func(i878a80d2330
 		}
 		if val != nil {
 			m.SetProfileRevision(val)
+		}
+		return nil
+	}
+	res["ready_at"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetTimeValue()
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			m.SetReadyAt(val)
 		}
 		return nil
 	}
@@ -327,6 +352,12 @@ func (m *DeploymentProfile) GetNamespace() *string {
 	return m.namespace
 }
 
+// GetParkPendingAt gets the park_pending_at property value. Set while a park to zero drains: gateways send it no new stream, and the next reconcilepass removes its pods unless a request took it back.
+// returns a *Time when successful
+func (m *DeploymentProfile) GetParkPendingAt() *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time {
+	return m.park_pending_at
+}
+
 // GetProfileId gets the profile_id property value. The profile_id property
 // returns a *string when successful
 func (m *DeploymentProfile) GetProfileId() *string {
@@ -337,6 +368,12 @@ func (m *DeploymentProfile) GetProfileId() *string {
 // returns a *string when successful
 func (m *DeploymentProfile) GetProfileRevision() *string {
 	return m.profile_revision
+}
+
+// GetReadyAt gets the ready_at property value. When it first served after its last scale-up; its idle time counts from here.
+// returns a *Time when successful
+func (m *DeploymentProfile) GetReadyAt() *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time {
+	return m.ready_at
 }
 
 // GetScaleDownIdleSeconds gets the scale_down_idle_seconds property value. The scale_down_idle_seconds property
@@ -438,6 +475,12 @@ func (m *DeploymentProfile) Serialize(writer i878a80d2330e89d26896388a3f487eef27
 		}
 	}
 	{
+		err := writer.WriteTimeValue("park_pending_at", m.GetParkPendingAt())
+		if err != nil {
+			return err
+		}
+	}
+	{
 		err := writer.WriteStringValue("profile_id", m.GetProfileId())
 		if err != nil {
 			return err
@@ -445,6 +488,12 @@ func (m *DeploymentProfile) Serialize(writer i878a80d2330e89d26896388a3f487eef27
 	}
 	{
 		err := writer.WriteStringValue("profile_revision", m.GetProfileRevision())
+		if err != nil {
+			return err
+		}
+	}
+	{
+		err := writer.WriteTimeValue("ready_at", m.GetReadyAt())
 		if err != nil {
 			return err
 		}
@@ -547,6 +596,11 @@ func (m *DeploymentProfile) SetNamespace(value *string) {
 	m.namespace = value
 }
 
+// SetParkPendingAt sets the park_pending_at property value. Set while a park to zero drains: gateways send it no new stream, and the next reconcilepass removes its pods unless a request took it back.
+func (m *DeploymentProfile) SetParkPendingAt(value *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time) {
+	m.park_pending_at = value
+}
+
 // SetProfileId sets the profile_id property value. The profile_id property
 func (m *DeploymentProfile) SetProfileId(value *string) {
 	m.profile_id = value
@@ -555,6 +609,11 @@ func (m *DeploymentProfile) SetProfileId(value *string) {
 // SetProfileRevision sets the profile_revision property value. The profile_revision property
 func (m *DeploymentProfile) SetProfileRevision(value *string) {
 	m.profile_revision = value
+}
+
+// SetReadyAt sets the ready_at property value. When it first served after its last scale-up; its idle time counts from here.
+func (m *DeploymentProfile) SetReadyAt(value *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time) {
+	m.ready_at = value
 }
 
 // SetScaleDownIdleSeconds sets the scale_down_idle_seconds property value. The scale_down_idle_seconds property
@@ -592,8 +651,10 @@ type DeploymentProfileable interface {
 	GetMaxReplicas() *int32
 	GetMinReplicas() *int32
 	GetNamespace() *string
+	GetParkPendingAt() *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time
 	GetProfileId() *string
 	GetProfileRevision() *string
+	GetReadyAt() *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time
 	GetScaleDownIdleSeconds() *int64
 	GetSpec() ProfileSpecable
 	GetTargetConcurrency() *int32
@@ -610,8 +671,10 @@ type DeploymentProfileable interface {
 	SetMaxReplicas(value *int32)
 	SetMinReplicas(value *int32)
 	SetNamespace(value *string)
+	SetParkPendingAt(value *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time)
 	SetProfileId(value *string)
 	SetProfileRevision(value *string)
+	SetReadyAt(value *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time)
 	SetScaleDownIdleSeconds(value *int64)
 	SetSpec(value ProfileSpecable)
 	SetTargetConcurrency(value *int32)

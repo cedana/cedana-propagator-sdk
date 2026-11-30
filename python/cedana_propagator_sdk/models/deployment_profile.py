@@ -1,4 +1,5 @@
 from __future__ import annotations
+import datetime
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
@@ -37,10 +38,14 @@ class DeploymentProfile(AdditionalDataHolder, Parsable):
     min_replicas: Optional[int] = None
     # The namespace property
     namespace: Optional[str] = None
+    # Set while a park to zero drains: gateways send it no new stream, and the next reconcilepass removes its pods unless a request took it back.
+    park_pending_at: Optional[datetime.datetime] = None
     # The profile_id property
     profile_id: Optional[str] = None
     # The profile_revision property
     profile_revision: Optional[str] = None
+    # When it first served after its last scale-up; its idle time counts from here.
+    ready_at: Optional[datetime.datetime] = None
     # The scale_down_idle_seconds property
     scale_down_idle_seconds: Optional[int] = None
     # A ModelSpec, or with "kind": "container" a ContainerSpec
@@ -83,8 +88,10 @@ class DeploymentProfile(AdditionalDataHolder, Parsable):
             "max_replicas": lambda n : setattr(self, 'max_replicas', n.get_int_value()),
             "min_replicas": lambda n : setattr(self, 'min_replicas', n.get_int_value()),
             "namespace": lambda n : setattr(self, 'namespace', n.get_str_value()),
+            "park_pending_at": lambda n : setattr(self, 'park_pending_at', n.get_datetime_value()),
             "profile_id": lambda n : setattr(self, 'profile_id', n.get_str_value()),
             "profile_revision": lambda n : setattr(self, 'profile_revision', n.get_str_value()),
+            "ready_at": lambda n : setattr(self, 'ready_at', n.get_datetime_value()),
             "scale_down_idle_seconds": lambda n : setattr(self, 'scale_down_idle_seconds', n.get_int_value()),
             "spec": lambda n : setattr(self, 'spec', n.get_object_value(ProfileSpec)),
             "target_concurrency": lambda n : setattr(self, 'target_concurrency', n.get_int_value()),
@@ -112,8 +119,10 @@ class DeploymentProfile(AdditionalDataHolder, Parsable):
         writer.write_int_value("max_replicas", self.max_replicas)
         writer.write_int_value("min_replicas", self.min_replicas)
         writer.write_str_value("namespace", self.namespace)
+        writer.write_datetime_value("park_pending_at", self.park_pending_at)
         writer.write_str_value("profile_id", self.profile_id)
         writer.write_str_value("profile_revision", self.profile_revision)
+        writer.write_datetime_value("ready_at", self.ready_at)
         writer.write_int_value("scale_down_idle_seconds", self.scale_down_idle_seconds)
         writer.write_object_value("spec", self.spec)
         writer.write_int_value("target_concurrency", self.target_concurrency)

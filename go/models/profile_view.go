@@ -18,7 +18,9 @@ type ProfileView struct {
 	ready_replicas *int64
 	// How the newest worker started: "restore" or "cold"; null with no worker.
 	start_kind *string
-	// "serving", "starting" or "scaled_to_zero".
+	// While "starting", what the wake waits on, from the newest worker pod: "waiting_for_node"(not scheduled yet), "fetching" (image and weights) or "starting_worker" (restore orcold start, then the frontend). Null in every other state.
+	starting_phase *string
+	// "serving", "draining", "starting" or "scaled_to_zero".
 	state *string
 }
 
@@ -86,6 +88,16 @@ func (m *ProfileView) GetFieldDeserializers() map[string]func(i878a80d2330e89d26
 		}
 		return nil
 	}
+	res["starting_phase"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetStringValue()
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			m.SetStartingPhase(val)
+		}
+		return nil
+	}
 	res["state"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
 		val, err := n.GetStringValue()
 		if err != nil {
@@ -111,13 +123,19 @@ func (m *ProfileView) GetReadyReplicas() *int64 {
 	return m.ready_replicas
 }
 
+// GetStartingPhase gets the starting_phase property value. While "starting", what the wake waits on, from the newest worker pod: "waiting_for_node"(not scheduled yet), "fetching" (image and weights) or "starting_worker" (restore orcold start, then the frontend). Null in every other state.
+// returns a *string when successful
+func (m *ProfileView) GetStartingPhase() *string {
+	return m.starting_phase
+}
+
 // GetStartKind gets the start_kind property value. How the newest worker started: "restore" or "cold"; null with no worker.
 // returns a *string when successful
 func (m *ProfileView) GetStartKind() *string {
 	return m.start_kind
 }
 
-// GetState gets the state property value. "serving", "starting" or "scaled_to_zero".
+// GetState gets the state property value. "serving", "draining", "starting" or "scaled_to_zero".
 // returns a *string when successful
 func (m *ProfileView) GetState() *string {
 	return m.state
@@ -143,6 +161,12 @@ func (m *ProfileView) Serialize(writer i878a80d2330e89d26896388a3f487eef27b0a0e6
 	}
 	{
 		err = writer.WriteInt64Value("ready_replicas", m.GetReadyReplicas())
+		if err != nil {
+			return err
+		}
+	}
+	{
+		err = writer.WriteStringValue("starting_phase", m.GetStartingPhase())
 		if err != nil {
 			return err
 		}
@@ -177,12 +201,17 @@ func (m *ProfileView) SetReadyReplicas(value *int64) {
 	m.ready_replicas = value
 }
 
+// SetStartingPhase sets the starting_phase property value. While "starting", what the wake waits on, from the newest worker pod: "waiting_for_node"(not scheduled yet), "fetching" (image and weights) or "starting_worker" (restore orcold start, then the frontend). Null in every other state.
+func (m *ProfileView) SetStartingPhase(value *string) {
+	m.starting_phase = value
+}
+
 // SetStartKind sets the start_kind property value. How the newest worker started: "restore" or "cold"; null with no worker.
 func (m *ProfileView) SetStartKind(value *string) {
 	m.start_kind = value
 }
 
-// SetState sets the state property value. "serving", "starting" or "scaled_to_zero".
+// SetState sets the state property value. "serving", "draining", "starting" or "scaled_to_zero".
 func (m *ProfileView) SetState(value *string) {
 	m.state = value
 }
@@ -193,11 +222,13 @@ type ProfileViewable interface {
 	GetCheckpointed() *bool
 	GetPolicy() EffectivePolicyable
 	GetReadyReplicas() *int64
+	GetStartingPhase() *string
 	GetStartKind() *string
 	GetState() *string
 	SetCheckpointed(value *bool)
 	SetPolicy(value EffectivePolicyable)
 	SetReadyReplicas(value *int64)
+	SetStartingPhase(value *string)
 	SetStartKind(value *string)
 	SetState(value *string)
 }

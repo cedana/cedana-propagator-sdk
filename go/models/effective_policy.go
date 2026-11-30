@@ -20,6 +20,8 @@ type EffectivePolicy struct {
 	never_park *bool
 	// The priority property
 	priority *Priority
+	// The queue_timeout_seconds property
+	queue_timeout_seconds *int64
 	// The schedules property
 	schedules []ScheduleWindowable
 	// The sources property
@@ -101,6 +103,16 @@ func (m *EffectivePolicy) GetFieldDeserializers() map[string]func(i878a80d2330e8
 		}
 		return nil
 	}
+	res["queue_timeout_seconds"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetInt64Value()
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			m.SetQueueTimeoutSeconds(val)
+		}
+		return nil
+	}
 	res["schedules"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
 		val, err := n.GetCollectionOfObjectValues(CreateScheduleWindowFromDiscriminatorValue)
 		if err != nil {
@@ -170,6 +182,12 @@ func (m *EffectivePolicy) GetPriority() *Priority {
 	return m.priority
 }
 
+// GetQueueTimeoutSeconds gets the queue_timeout_seconds property value. The queue_timeout_seconds property
+// returns a *int64 when successful
+func (m *EffectivePolicy) GetQueueTimeoutSeconds() *int64 {
+	return m.queue_timeout_seconds
+}
+
 // GetSchedules gets the schedules property value. The schedules property
 // returns a []ScheduleWindowable when successful
 func (m *EffectivePolicy) GetSchedules() []ScheduleWindowable {
@@ -217,6 +235,12 @@ func (m *EffectivePolicy) Serialize(writer i878a80d2330e89d26896388a3f487eef27b0
 	if m.GetPriority() != nil {
 		cast := (*m.GetPriority()).String()
 		err := writer.WriteStringValue("priority", &cast)
+		if err != nil {
+			return err
+		}
+	}
+	{
+		err := writer.WriteInt64Value("queue_timeout_seconds", m.GetQueueTimeoutSeconds())
 		if err != nil {
 			return err
 		}
@@ -284,6 +308,11 @@ func (m *EffectivePolicy) SetPriority(value *Priority) {
 	m.priority = value
 }
 
+// SetQueueTimeoutSeconds sets the queue_timeout_seconds property value. The queue_timeout_seconds property
+func (m *EffectivePolicy) SetQueueTimeoutSeconds(value *int64) {
+	m.queue_timeout_seconds = value
+}
+
 // SetSchedules sets the schedules property value. The schedules property
 func (m *EffectivePolicy) SetSchedules(value []ScheduleWindowable) {
 	m.schedules = value
@@ -307,6 +336,7 @@ type EffectivePolicyable interface {
 	GetMinReplicas() *int32
 	GetNeverPark() *bool
 	GetPriority() *Priority
+	GetQueueTimeoutSeconds() *int64
 	GetSchedules() []ScheduleWindowable
 	GetSources() Sourcesable
 	GetTeam() *string
@@ -315,6 +345,7 @@ type EffectivePolicyable interface {
 	SetMinReplicas(value *int32)
 	SetNeverPark(value *bool)
 	SetPriority(value *Priority)
+	SetQueueTimeoutSeconds(value *int64)
 	SetSchedules(value []ScheduleWindowable)
 	SetSources(value Sourcesable)
 	SetTeam(value *string)

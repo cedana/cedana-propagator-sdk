@@ -2000,11 +2000,27 @@
           "namespace": {
             "type": "string"
           },
+          "park_pending_at": {
+            "description": "Set while a park to zero drains: gateways send it no new stream, and the next reconcile\npass removes its pods unless a request took it back.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "profile_id": {
             "type": "string"
           },
           "profile_revision": {
             "type": "string"
+          },
+          "ready_at": {
+            "description": "When it first served after its last scale-up; its idle time counts from here.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "scale_down_idle_seconds": {
             "format": "int64",
@@ -2138,6 +2154,10 @@
           "priority": {
             "$ref": "#/components/schemas/Priority"
           },
+          "queue_timeout_seconds": {
+            "format": "int64",
+            "type": "integer"
+          },
           "schedules": {
             "items": {
               "$ref": "#/components/schemas/ScheduleWindow"
@@ -2161,6 +2181,7 @@
           "priority",
           "never_park",
           "schedules",
+          "queue_timeout_seconds",
           "sources"
         ],
         "type": "object"
@@ -3570,6 +3591,26 @@
           "event_id",
           "kind",
           "occurred_at"
+        ],
+        "type": "object"
+      },
+      "LoadReport": {
+        "description": "What one gateway replica carries, sent every few seconds while it has work and once with\nzeros when it has none.",
+        "properties": {
+          "profiles": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileLoad"
+            },
+            "type": "array"
+          },
+          "router_id": {
+            "description": "Made by the replica when it starts.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "router_id"
         ],
         "type": "object"
       },
@@ -6104,6 +6145,14 @@
               }
             ]
           },
+          "queue_timeout_seconds": {
+            "description": "Seconds the gateway holds a request for a model that is not ready, then answers 503.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "schedules": {
             "items": {
               "$ref": "#/components/schemas/ScheduleWindow"
@@ -6528,6 +6577,28 @@
         ],
         "type": "object"
       },
+      "ProfileLoad": {
+        "description": "One profile's load at one gateway replica.",
+        "properties": {
+          "active_streams": {
+            "description": "Streams open now.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "profile_id": {
+            "type": "string"
+          },
+          "queued_requests": {
+            "description": "Requests held for this profile now.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "profile_id"
+        ],
+        "type": "object"
+      },
       "ProfileManifest": {
         "description": "The Kubernetes objects that serve a profile.",
         "properties": {
@@ -6653,8 +6724,15 @@
                   "null"
                 ]
               },
+              "starting_phase": {
+                "description": "While \"starting\", what the wake waits on, from the newest worker pod: \"waiting_for_node\"\n(not scheduled yet), \"fetching\" (image and weights) or \"starting_worker\" (restore or\ncold start, then the frontend). Null in every other state.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "state": {
-                "description": "\"serving\", \"starting\" or \"scaled_to_zero\".",
+                "description": "\"serving\", \"draining\", \"starting\" or \"scaled_to_zero\".",
                 "type": "string"
               }
             },
@@ -6747,6 +6825,14 @@
           },
           "request_id": {
             "type": "string"
+          },
+          "router_id": {
+            "description": "The calling gateway replica, as in its load reports; its own rows are left out of\nthe queue count, since `queued_requests` already holds them.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -8313,6 +8399,9 @@
           "priority": {
             "$ref": "#/components/schemas/Source"
           },
+          "queue_timeout_seconds": {
+            "$ref": "#/components/schemas/Source"
+          },
           "schedules": {
             "$ref": "#/components/schemas/Source"
           }
@@ -8323,7 +8412,8 @@
           "idle_seconds",
           "priority",
           "never_park",
-          "schedules"
+          "schedules",
+          "queue_timeout_seconds"
         ],
         "type": "object"
       },
@@ -8561,7 +8651,6 @@
         "type": "object"
       },
       "TelemetryBody": {
-        "description": "One record or a batch; Switchyard batches, older gateways send one per request.",
         "oneOf": [
           {
             "items": {
@@ -14710,6 +14799,65 @@
           }
         ],
         "summary": "Full routing snapshot for Switchyard, service-token-only. Generation is the sum of\nthe route generations; `If-None-Match: \"<generation>\"` gets a 304.",
+        "tags": [
+          "Router"
+        ]
+      }
+    },
+    "/v1/inference/router/load": {
+      "post": {
+        "operationId": "router_load",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoadReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Load recorded"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Report too large"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "ServiceToken": []
+          }
+        ],
+        "summary": "Record a gateway replica's streams and held requests per profile, service-token-only.\nIdle parking counts the streams, and resolve's queue limit counts the held requests.",
         "tags": [
           "Router"
         ]

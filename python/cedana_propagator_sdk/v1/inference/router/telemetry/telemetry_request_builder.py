@@ -33,7 +33,7 @@ class TelemetryRequestBuilder(BaseRequestBuilder):
     async def post(self,body: TelemetryBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
         """
         Accept completed-request records from Switchyard, service-token-only, in onetransaction. Idempotent by request_id: replays of a completed record are no-ops.
-        param body: One record or a batch; Switchyard batches, older gateways send one per request.
+        param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: bytes
         """
@@ -54,7 +54,7 @@ class TelemetryRequestBuilder(BaseRequestBuilder):
     def to_post_request_information(self,body: TelemetryBody, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
         Accept completed-request records from Switchyard, service-token-only, in onetransaction. Idempotent by request_id: replays of a completed record are no-ops.
-        param body: One record or a batch; Switchyard batches, older gateways send one per request.
+        param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

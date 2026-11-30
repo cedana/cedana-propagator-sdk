@@ -25,6 +25,8 @@ type Policy struct {
 	never_park *bool
 	// The priority property
 	priority *Priority
+	// Seconds the gateway holds a request for a model that is not ready, then answers 503.
+	queue_timeout_seconds *int64
 	// The schedules property
 	schedules []ScheduleWindowable
 }
@@ -122,6 +124,16 @@ func (m *Policy) GetFieldDeserializers() map[string]func(i878a80d2330e89d2689638
 		}
 		return nil
 	}
+	res["queue_timeout_seconds"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetInt64Value()
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			m.SetQueueTimeoutSeconds(val)
+		}
+		return nil
+	}
 	res["schedules"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
 		val, err := n.GetCollectionOfObjectValues(CreateScheduleWindowFromDiscriminatorValue)
 		if err != nil {
@@ -183,6 +195,12 @@ func (m *Policy) GetPriority() *Priority {
 	return m.priority
 }
 
+// GetQueueTimeoutSeconds gets the queue_timeout_seconds property value. Seconds the gateway holds a request for a model that is not ready, then answers 503.
+// returns a *int64 when successful
+func (m *Policy) GetQueueTimeoutSeconds() *int64 {
+	return m.queue_timeout_seconds
+}
+
 // GetSchedules gets the schedules property value. The schedules property
 // returns a []ScheduleWindowable when successful
 func (m *Policy) GetSchedules() []ScheduleWindowable {
@@ -230,6 +248,12 @@ func (m *Policy) Serialize(writer i878a80d2330e89d26896388a3f487eef27b0a0e6c010c
 	if m.GetPriority() != nil {
 		cast := (*m.GetPriority()).String()
 		err := writer.WriteStringValue("priority", &cast)
+		if err != nil {
+			return err
+		}
+	}
+	{
+		err := writer.WriteInt64Value("queue_timeout_seconds", m.GetQueueTimeoutSeconds())
 		if err != nil {
 			return err
 		}
@@ -295,6 +319,11 @@ func (m *Policy) SetPriority(value *Priority) {
 	m.priority = value
 }
 
+// SetQueueTimeoutSeconds sets the queue_timeout_seconds property value. Seconds the gateway holds a request for a model that is not ready, then answers 503.
+func (m *Policy) SetQueueTimeoutSeconds(value *int64) {
+	m.queue_timeout_seconds = value
+}
+
 // SetSchedules sets the schedules property value. The schedules property
 func (m *Policy) SetSchedules(value []ScheduleWindowable) {
 	m.schedules = value
@@ -310,6 +339,7 @@ type Policyable interface {
 	GetMinReplicas() *int32
 	GetNeverPark() *bool
 	GetPriority() *Priority
+	GetQueueTimeoutSeconds() *int64
 	GetSchedules() []ScheduleWindowable
 	SetIdleSeconds(value *int64)
 	SetMaxGpus(value *int32)
@@ -318,5 +348,6 @@ type Policyable interface {
 	SetMinReplicas(value *int32)
 	SetNeverPark(value *bool)
 	SetPriority(value *Priority)
+	SetQueueTimeoutSeconds(value *int64)
 	SetSchedules(value []ScheduleWindowable)
 }
