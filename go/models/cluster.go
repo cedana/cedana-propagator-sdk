@@ -24,6 +24,8 @@ type Cluster struct {
 	name *string
 	// The status property
 	status *string
+	// The token_factory property
+	token_factory TokenFactoryStatusable
 }
 
 // NewCluster instantiates a new Cluster and sets the default values.
@@ -109,6 +111,16 @@ func (m *Cluster) GetFieldDeserializers() map[string]func(i878a80d2330e89d268963
 		}
 		return nil
 	}
+	res["token_factory"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetObjectValue(CreateTokenFactoryStatusFromDiscriminatorValue)
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			m.SetTokenFactory(val.(TokenFactoryStatusable))
+		}
+		return nil
+	}
 	return res
 }
 
@@ -148,6 +160,12 @@ func (m *Cluster) GetStatus() *string {
 	return m.status
 }
 
+// GetTokenFactory gets the token_factory property value. The token_factory property
+// returns a TokenFactoryStatusable when successful
+func (m *Cluster) GetTokenFactory() TokenFactoryStatusable {
+	return m.token_factory
+}
+
 // Serialize serializes information the current object
 func (m *Cluster) Serialize(writer i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.SerializationWriter) error {
 	{
@@ -182,6 +200,12 @@ func (m *Cluster) Serialize(writer i878a80d2330e89d26896388a3f487eef27b0a0e6c010
 	}
 	{
 		err := writer.WriteStringValue("status", m.GetStatus())
+		if err != nil {
+			return err
+		}
+	}
+	{
+		err := writer.WriteObjectValue("token_factory", m.GetTokenFactory())
 		if err != nil {
 			return err
 		}
@@ -230,6 +254,11 @@ func (m *Cluster) SetStatus(value *string) {
 	m.status = value
 }
 
+// SetTokenFactory sets the token_factory property value. The token_factory property
+func (m *Cluster) SetTokenFactory(value TokenFactoryStatusable) {
+	m.token_factory = value
+}
+
 type Clusterable interface {
 	i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.AdditionalDataHolder
 	i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.Parsable
@@ -239,10 +268,12 @@ type Clusterable interface {
 	GetMetadata() i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable
 	GetName() *string
 	GetStatus() *string
+	GetTokenFactory() TokenFactoryStatusable
 	SetId(value *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID)
 	SetKind(value *string)
 	SetLastSync(value *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time)
 	SetMetadata(value i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable)
 	SetName(value *string)
 	SetStatus(value *string)
+	SetTokenFactory(value TokenFactoryStatusable)
 }

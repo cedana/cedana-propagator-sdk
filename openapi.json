@@ -378,85 +378,6 @@
         },
         "type": "object"
       },
-      "AlertWebhook": {
-        "description": "A webhook as listed; the URL is masked since Slack webhook URLs are credentials.",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "enabled": {
-            "type": "boolean"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "url": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "url",
-          "enabled",
-          "created_at"
-        ],
-        "type": "object"
-      },
-      "AuthorizeRequest": {
-        "properties": {
-          "estimated_prompt_tokens": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "logical_model": {
-            "type": "string"
-          },
-          "request_id": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "request_id",
-          "logical_model"
-        ],
-        "type": "object"
-      },
-      "AuthorizeResponse": {
-        "properties": {
-          "authorization_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "cacheable": {
-            "description": "The gateway may reuse this decision briefly: true only for keys with no rate limit or\nbudget, which are charged on every authorize.",
-            "type": "boolean"
-          },
-          "expires_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "key_id": {
-            "description": "The key the caller presented; the gateway echoes it in telemetry so usage keeps it\nfor requests served from its authorization cache.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "route_generation": {
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "authorization_id",
-          "route_generation",
-          "expires_at",
-          "cacheable"
-        ],
-        "type": "object"
-      },
       "AutoDelete": {
         "properties": {
           "date_threshold": {
@@ -985,6 +906,17 @@
           },
           "status": {
             "type": "string"
+          },
+          "token_factory": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TokenFactoryStatus",
+                "description": "Null until the cluster's Token Factory spoke pushes a snapshot."
+              }
+            ]
           }
         },
         "required": [
@@ -992,30 +924,6 @@
           "name",
           "status",
           "kind"
-        ],
-        "type": "object"
-      },
-      "ClusterGateway": {
-        "description": "A cluster's inference gateway as callers outside the cluster reach it.",
-        "properties": {
-          "cluster_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "cluster_name": {
-            "type": "string"
-          },
-          "gateway_url": {
-            "description": "Public OpenAI base origin (Ingress/LoadBalancer); None means in-cluster only.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "cluster_id",
-          "cluster_name"
         ],
         "type": "object"
       },
@@ -1126,55 +1034,6 @@
             "$ref": "#/components/schemas/K8sResource"
           }
         },
-        "type": "object"
-      },
-      "CostConfig": {
-        "properties": {
-          "node_hourly_usd": {
-            "format": "double",
-            "type": "number"
-          },
-          "profile_id": {
-            "type": "string"
-          },
-          "storage_gb_hour_usd": {
-            "format": "double",
-            "type": "number"
-          },
-          "transfer_gb_usd": {
-            "format": "double",
-            "type": "number"
-          }
-        },
-        "required": [
-          "profile_id",
-          "node_hourly_usd",
-          "storage_gb_hour_usd",
-          "transfer_gb_usd"
-        ],
-        "type": "object"
-      },
-      "CostConfigUpsert": {
-        "properties": {
-          "node_hourly_usd": {
-            "format": "double",
-            "type": "number"
-          },
-          "profile_id": {
-            "type": "string"
-          },
-          "storage_gb_hour_usd": {
-            "format": "double",
-            "type": "number"
-          },
-          "transfer_gb_usd": {
-            "format": "double",
-            "type": "number"
-          }
-        },
-        "required": [
-          "profile_id"
-        ],
         "type": "object"
       },
       "CostSavingsEstimate": {
@@ -1313,43 +1172,6 @@
         },
         "required": [
           "cluster_name"
-        ],
-        "type": "object"
-      },
-      "CreateInferenceKey": {
-        "properties": {
-          "budget_usd": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "models": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "name": {
-            "type": "string"
-          },
-          "rate_limit_rps": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "tenant_id": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "name"
         ],
         "type": "object"
       },
@@ -1536,102 +1358,6 @@
           "reason"
         ],
         "type": "object"
-      },
-      "CreateProfile": {
-        "properties": {
-          "cluster_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "estimated_cold_start_ms": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "logical_model": {
-            "description": "The name callers use; defaults to the profile id.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "max_queue_depth": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "max_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "min_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "model": {
-            "$ref": "#/components/schemas/ModelSpec"
-          },
-          "namespace": {
-            "type": "string"
-          },
-          "profile_id": {
-            "type": "string"
-          },
-          "scale_down_idle_seconds": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "target_concurrency": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "team": {
-            "description": "Kept as is when omitted on an update.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "profile_id",
-          "model"
-        ],
-        "type": "object"
-      },
-      "CreateWebhook": {
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          },
-          "url": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object"
-      },
-      "CreatedInferenceKey": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/InferenceKeyView"
-          },
-          {
-            "properties": {
-              "raw_key": {
-                "description": "The raw key, shown exactly once at creation.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "raw_key"
-            ],
-            "type": "object"
-          }
-        ]
       },
       "CsxCheckpoint": {
         "properties": {
@@ -1835,92 +1561,23 @@
         ],
         "type": "object"
       },
-      "DeploymentProfile": {
+      "Decision": {
+        "description": "A planner decision; (cluster, time, model, action) identifies it.",
         "properties": {
-          "backend_url": {
+          "action": {
             "type": "string"
           },
-          "checkpoint_name": {
-            "description": "The `CEDANA_CHECKPOINT` name its workers restore from.",
+          "model": {
             "type": "string"
           },
-          "cluster_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "desired_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "estimated_cold_start_ms": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "exact_model": {
+          "time": {
+            "format": "date-time",
             "type": "string"
-          },
-          "logical_model": {
-            "type": "string"
-          },
-          "max_queue_depth": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "max_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "min_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "namespace": {
-            "type": "string"
-          },
-          "profile_id": {
-            "type": "string"
-          },
-          "profile_revision": {
-            "type": "string"
-          },
-          "scale_down_idle_seconds": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "spec": {
-            "$ref": "#/components/schemas/ModelSpec"
-          },
-          "target_concurrency": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "team": {
-            "description": "The team whose policy and caps apply; null for none.",
-            "type": [
-              "string",
-              "null"
-            ]
           }
         },
         "required": [
-          "profile_id",
-          "logical_model",
-          "exact_model",
-          "profile_revision",
-          "backend_url",
-          "estimated_cold_start_ms",
-          "namespace",
-          "checkpoint_name",
-          "spec",
-          "min_replicas",
-          "max_replicas",
-          "target_concurrency",
-          "max_queue_depth",
-          "scale_down_idle_seconds",
-          "desired_replicas"
+          "time",
+          "action"
         ],
         "type": "object"
       },
@@ -1996,94 +1653,6 @@
           "entry"
         ],
         "type": "object"
-      },
-      "EffectivePolicy": {
-        "properties": {
-          "idle_seconds": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "max_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "min_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "never_park": {
-            "type": "boolean"
-          },
-          "priority": {
-            "$ref": "#/components/schemas/Priority"
-          },
-          "schedules": {
-            "items": {
-              "$ref": "#/components/schemas/ScheduleWindow"
-            },
-            "type": "array"
-          },
-          "sources": {
-            "$ref": "#/components/schemas/Sources"
-          },
-          "team": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "min_replicas",
-          "max_replicas",
-          "idle_seconds",
-          "priority",
-          "never_park",
-          "schedules",
-          "sources"
-        ],
-        "type": "object"
-      },
-      "EffectivePolicyView": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/EffectivePolicy"
-          },
-          {
-            "properties": {
-              "max_gpus": {
-                "format": "int32",
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "max_resident_models": {
-                "format": "int32",
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "schedule_floor": {
-                "description": "What the active schedule windows keep warm now.",
-                "format": "int32",
-                "type": "integer"
-              }
-            },
-            "required": [
-              "schedule_floor"
-            ],
-            "type": "object"
-          }
-        ]
-      },
-      "Engine": {
-        "enum": [
-          "sglang",
-          "vllm"
-        ],
-        "type": "string"
       },
       "EnvironmentVariable": {
         "properties": {
@@ -2171,40 +1740,6 @@
           "jobs",
           "total_count",
           "available_priorities"
-        ],
-        "type": "object"
-      },
-      "FleetPoint": {
-        "properties": {
-          "gpus_in_use": {
-            "format": "double",
-            "type": "number"
-          },
-          "gpus_total": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "ready_replicas": {
-            "format": "double",
-            "type": "number"
-          },
-          "serving_models": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "ts": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "ts",
-          "serving_models",
-          "ready_replicas",
-          "gpus_in_use"
         ],
         "type": "object"
       },
@@ -2600,113 +2135,6 @@
         },
         "required": [
           "message"
-        ],
-        "type": "object"
-      },
-      "InferenceEvent": {
-        "description": "One entry of a model's timeline, merged from the tables that record it.",
-        "properties": {
-          "at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "detail": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "duration_ms": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "kind": {
-            "description": "worker.restored, worker.cold_start, worker.terminated, restore.failed, restore.fallback,\ncheckpoint.first_ready, checkpoint.failed, model.parked, model.woken, model.scaled, or a\nlifecycle kind.",
-            "type": "string"
-          },
-          "logical_model": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "pod_name": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "profile_id": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "severity": {
-            "type": "string"
-          },
-          "source": {
-            "description": "The table the event came from.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "at",
-          "kind",
-          "source",
-          "severity"
-        ],
-        "type": "object"
-      },
-      "InferenceKeyView": {
-        "properties": {
-          "budget_usd": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "key_id": {
-            "type": "string"
-          },
-          "models": {},
-          "name": {
-            "type": "string"
-          },
-          "rate_limit_rps": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "revoked_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "tenant_id": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "key_id",
-          "name",
-          "models",
-          "created_at"
         ],
         "type": "object"
       },
@@ -3314,151 +2742,6 @@
         ],
         "type": "object"
       },
-      "LifecycleEnvelope": {
-        "description": "Shared envelope for trusted lifecycle events.",
-        "properties": {
-          "action_id": {
-            "description": "Checkpoint/restore action UUID when the event belongs to one.",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "activation_id": {
-            "description": "Model activation row UUID when applicable.",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "artifact_id": {
-            "description": "Checkpoint artifact UUID for checkpoint events.",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "boot_id": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "cluster_id": {
-            "description": "Nebius cluster (`clusters.id` UUID).",
-            "format": "uuid",
-            "type": "string"
-          },
-          "event_id": {
-            "description": "Idempotency key: generated once per logical event and reused across\ntransport retries (RabbitMQ redelivery, HTTP retry).",
-            "format": "uuid",
-            "type": "string"
-          },
-          "generation": {
-            "description": "Activation observed generation.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "kind": {
-            "description": "One of SUPPORTED_LIFECYCLE_KINDS.",
-            "type": "string"
-          },
-          "node_uid": {
-            "description": "Node the event came from (checkpoint tmpfs artifacts are boot-tied).",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "occurred_at": {
-            "description": "When the event happened at the source (RFC3339 UTC).",
-            "format": "date-time",
-            "type": "string"
-          },
-          "payload": {
-            "description": "Free-form JSON; required fields vary per kind."
-          },
-          "profile_id": {
-            "description": "Deployment profile id (e.g. `qwen3-30b-a3b-l40s-fp8`).",
-            "type": "string"
-          },
-          "schema_version": {
-            "description": "MUST be 1; anything else is dead-lettered on ingestion.",
-            "format": "int32",
-            "type": "integer"
-          },
-          "sequence": {
-            "description": "Per-(cluster_id, activation_id) monotonic counter; 0 when not applicable.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "workload_uid": {
-            "description": "k8s pod/DGD UID when relevant.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "schema_version",
-          "event_id",
-          "occurred_at",
-          "cluster_id",
-          "profile_id",
-          "kind"
-        ],
-        "type": "object"
-      },
-      "LifecycleEventView": {
-        "description": "One durably-persisted lifecycle event, across every profile in the cluster.",
-        "properties": {
-          "event_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "generation": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "kind": {
-            "description": "Lifecycle kind, e.g. model.ready, route.published, route.withdrawn.",
-            "type": "string"
-          },
-          "occurred_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "payload": {},
-          "profile_id": {
-            "description": "The profile the event belongs to, when known. Null for cluster-wide events\nand for rows written before the column existed.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sequence": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "event_id",
-          "kind",
-          "occurred_at"
-        ],
-        "type": "object"
-      },
       "MaintenanceTriggerConfig": {
         "properties": {
           "end_time": {
@@ -3494,304 +2777,6 @@
         "required": [
           "free_memory",
           "allocated_memory"
-        ],
-        "type": "object"
-      },
-      "MetricsSeries": {
-        "properties": {
-          "bucket_minutes": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "fleet": {
-            "items": {
-              "$ref": "#/components/schemas/FleetPoint"
-            },
-            "type": "array"
-          },
-          "series": {
-            "items": {
-              "$ref": "#/components/schemas/ModelMetricsSeries"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "bucket_minutes",
-          "series",
-          "fleet"
-        ],
-        "type": "object"
-      },
-      "ModelMetricsSeries": {
-        "description": "A model's engine and GPU metrics in one bucket: `ts` plus one field per recorded series\n(generation_tokens_per_second, kv_usage, gpu_utilization, ...); a series with no samples is absent.",
-        "properties": {
-          "points": {
-            "items": {
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "profile_id": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "profile_id",
-          "points"
-        ],
-        "type": "object"
-      },
-      "ModelSlo": {
-        "description": "One model's service levels over the window, per serving profile.",
-        "properties": {
-          "breaches": {
-            "description": "Breached metrics: ttft_p95, error_rate, inter_token_p95. Empty below the minimum requests.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "e2e_p95_ms": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "error_rate": {
-            "format": "double",
-            "type": "number"
-          },
-          "errors": {
-            "description": "5xx and 429 responses; other 4xx are caller errors.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "inter_token_p95_ms": {
-            "description": "p95 over requests of each request's p95 inter-token gap.",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "logical_model": {
-            "type": "string"
-          },
-          "profile_id": {
-            "description": "The profile that served; null for requests refused before one was chosen.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "queue_p95_ms": {
-            "description": "Time the gateway held the request before routing it.",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "requests": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "thresholds": {
-            "$ref": "#/components/schemas/SloThresholds"
-          },
-          "ttft_p50_ms": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "ttft_p95_ms": {
-            "description": "Over every request, wakes included.",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "wake_requests": {
-            "description": "Requests that waited for the model to wake.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "wake_ttft_p95_ms": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "warm_requests": {
-            "description": "Requests routed within WAKE_QUEUE_MS; the TTFT breach is judged on these.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "warm_ttft_p95_ms": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "logical_model",
-          "requests",
-          "errors",
-          "error_rate",
-          "warm_requests",
-          "wake_requests",
-          "thresholds",
-          "breaches"
-        ],
-        "type": "object"
-      },
-      "ModelSpec": {
-        "description": "What a user asks for: a model on some GPUs. Everything Dynamo-shaped is derived.",
-        "properties": {
-          "engine": {
-            "$ref": "#/components/schemas/Engine"
-          },
-          "engine_args": {
-            "description": "Extra engine flags, appended after the generated ones.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "env": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "propertyNames": {
-              "type": "string"
-            },
-            "type": "object"
-          },
-          "gpus": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          },
-          "hf_token_secret": {
-            "description": "Secret with key `token`, for gated repos.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "image": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "node_selector": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "propertyNames": {
-              "type": "string"
-            },
-            "type": "object"
-          },
-          "pd": {
-            "description": "Serve disaggregated: a prefill and a decode worker per replica, KV moved over NIXL.\nNot checkpointed or parked: freezing one side of a pair breaks it.",
-            "type": "boolean"
-          },
-          "repo": {
-            "description": "Hugging Face repo, e.g. `Qwen/Qwen3-8B`.",
-            "type": "string"
-          },
-          "resources": {
-            "description": "Worker container resources other than GPUs; no CPU or memory limits unless set here.",
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "revision": {
-            "description": "A 40-character commit: `main` moves, and a checkpoint of other weights must not restore.",
-            "type": "string"
-          },
-          "tolerations": {
-            "items": {
-              "type": "object"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "repo",
-          "revision"
-        ],
-        "type": "object"
-      },
-      "ModelUsage": {
-        "description": "Served traffic for one model over the window, from the gateway's per-request records.",
-        "properties": {
-          "completion_tokens": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "errors": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "key_id": {
-            "description": "The API key the requests used; set only with `by=key`, null for unkeyed requests.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "logical_model": {
-            "type": "string"
-          },
-          "output_tokens_per_second": {
-            "description": "Completion tokens over streaming time, per request stream.",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "prompt_tokens": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "requests": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "ttft_p50_ms": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "ttft_p95_ms": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "logical_model",
-          "requests",
-          "errors",
-          "prompt_tokens",
-          "completion_tokens"
         ],
         "type": "object"
       },
@@ -5210,22 +4195,6 @@
         ],
         "type": "object"
       },
-      "PendingResponse": {
-        "properties": {
-          "pending_profile_id": {
-            "type": "string"
-          },
-          "retry_after_ms": {
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "pending_profile_id",
-          "retry_after_ms"
-        ],
-        "type": "object"
-      },
       "PipelineAction": {
         "description": "Action defines WHAT to do when triggered",
         "oneOf": [
@@ -5932,76 +4901,6 @@
         ],
         "type": "object"
       },
-      "Policy": {
-        "description": "A policy at one scope; an absent field inherits from the next scope.",
-        "properties": {
-          "idle_seconds": {
-            "description": "Seconds without a request before the model parks to its floor.",
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "max_gpus": {
-            "description": "Team policies only: GPUs the team's models may hold.",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "max_replicas": {
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "max_resident_models": {
-            "description": "Team policies only: models of the team with replicas at once.",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "min_replicas": {
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "never_park": {
-            "description": "Keeps at least one replica warm.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "priority": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Priority"
-              }
-            ]
-          },
-          "schedules": {
-            "items": {
-              "$ref": "#/components/schemas/ScheduleWindow"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
       "PolicyActivityResponse": {
         "properties": {
           "failed_checkpoints": {
@@ -6158,39 +5057,6 @@
         ],
         "type": "object"
       },
-      "PolicyList": {
-        "properties": {
-          "org": {
-            "$ref": "#/components/schemas/Policy"
-          },
-          "profiles": {
-            "items": {
-              "$ref": "#/components/schemas/ScopedPolicy"
-            },
-            "type": "array"
-          },
-          "team_names": {
-            "description": "Every team named on a profile or a policy.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "teams": {
-            "items": {
-              "$ref": "#/components/schemas/ScopedPolicy"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "org",
-          "teams",
-          "profiles",
-          "team_names"
-        ],
-        "type": "object"
-      },
       "PolicyPipeline": {
         "description": "Complete policy pipeline definition",
         "properties": {
@@ -6340,14 +5206,6 @@
         ],
         "type": "object"
       },
-      "Priority": {
-        "enum": [
-          "batch",
-          "standard",
-          "interactive"
-        ],
-        "type": "string"
-      },
       "ProcessState": {
         "properties": {
           "Cmdline": {
@@ -6414,136 +5272,6 @@
         ],
         "type": "object"
       },
-      "ProfileManifest": {
-        "description": "The Kubernetes objects that serve a profile.",
-        "properties": {
-          "checkpoint_name": {
-            "type": "string"
-          },
-          "namespace": {
-            "type": "string"
-          },
-          "objects": {
-            "description": "Applied in order with server-side apply; replicas 0 keeps them and stops the pods.",
-            "items": {
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "profile_id": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "profile_id",
-          "namespace",
-          "checkpoint_name",
-          "objects"
-        ],
-        "type": "object"
-      },
-      "ProfileStartupComparison": {
-        "description": "Cold starts against restores, for one profile.",
-        "properties": {
-          "cold": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/StartLatency"
-              }
-            ]
-          },
-          "logical_model": {
-            "type": "string"
-          },
-          "profile_id": {
-            "type": "string"
-          },
-          "restored": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/StartLatency"
-              }
-            ]
-          },
-          "saved_ms": {
-            "description": "Milliseconds a restore saves at the median.",
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "speedup": {
-            "description": "Cold median divided by restore median. Above 1 means restoring is faster.",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "starts": {
-            "description": "Every start behind the summaries, newest first.",
-            "items": {
-              "$ref": "#/components/schemas/WorkerStart"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "profile_id",
-          "logical_model",
-          "starts"
-        ],
-        "type": "object"
-      },
-      "ProfileView": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/DeploymentProfile"
-          },
-          {
-            "properties": {
-              "checkpointed": {
-                "description": "A ready checkpoint exists under the profile's current checkpoint name.",
-                "type": "boolean"
-              },
-              "policy": {
-                "$ref": "#/components/schemas/EffectivePolicy",
-                "description": "The resolved scaling policy; its bounds are the ones the router enforces."
-              },
-              "ready_replicas": {
-                "format": "int64",
-                "type": "integer"
-              },
-              "start_kind": {
-                "description": "How the newest worker started: \"restore\" or \"cold\"; null with no worker.",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "state": {
-                "description": "\"serving\", \"starting\" or \"scaled_to_zero\".",
-                "type": "string"
-              }
-            },
-            "required": [
-              "ready_replicas",
-              "checkpointed",
-              "state",
-              "policy"
-            ],
-            "type": "object"
-          }
-        ],
-        "description": "A profile with its live state, read from the regular pod sync."
-      },
       "RegistryCredentials": {
         "properties": {
           "password": {
@@ -6588,82 +5316,6 @@
           "state",
           "bytes",
           "since_ms"
-        ],
-        "type": "object"
-      },
-      "ResolveRequest": {
-        "properties": {
-          "active_streams_by_profile": {
-            "additionalProperties": {
-              "format": "int64",
-              "type": "integer"
-            },
-            "propertyNames": {
-              "type": "string"
-            },
-            "type": "object"
-          },
-          "authorization_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "logical_model": {
-            "type": "string"
-          },
-          "preferred_profile_id": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "queued_requests": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "request_id": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "authorization_id",
-          "request_id",
-          "logical_model"
-        ],
-        "type": "object"
-      },
-      "ResolveResponse": {
-        "properties": {
-          "activation_path": {
-            "type": "string"
-          },
-          "decision_source": {
-            "type": "string"
-          },
-          "fallback_used": {
-            "type": "boolean"
-          },
-          "profile_id": {
-            "type": "string"
-          },
-          "route_generation": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "target_name": {
-            "type": "string"
-          },
-          "upstream_model": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "profile_id",
-          "target_name",
-          "upstream_model",
-          "route_generation",
-          "decision_source",
-          "fallback_used",
-          "activation_path"
         ],
         "type": "object"
       },
@@ -6902,147 +5554,6 @@
         ],
         "type": "object"
       },
-      "RouterConfig": {
-        "properties": {
-          "generation": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "routes": {
-            "items": {
-              "$ref": "#/components/schemas/RouterRouteConfig"
-            },
-            "type": "array"
-          },
-          "schema_version": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "schema_version",
-          "generation",
-          "routes"
-        ],
-        "type": "object"
-      },
-      "RouterRouteConfig": {
-        "properties": {
-          "classifier_profile_id": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "classifier_prompt": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "classifier_response_schema": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "generation": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "logical_model": {
-            "type": "string"
-          },
-          "mode": {
-            "type": "string"
-          },
-          "queue_timeout_ms": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "targets": {
-            "items": {
-              "$ref": "#/components/schemas/RouterTargetConfig"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "logical_model",
-          "mode",
-          "queue_timeout_ms",
-          "generation",
-          "targets"
-        ],
-        "type": "object"
-      },
-      "RouterTargetConfig": {
-        "properties": {
-          "current_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "draining": {
-            "type": "boolean"
-          },
-          "max_queue_depth": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "max_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "min_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "node_hourly_usd": {
-            "format": "double",
-            "type": "number"
-          },
-          "priority": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "profile_id": {
-            "type": "string"
-          },
-          "ready": {
-            "type": "boolean"
-          },
-          "service_url": {
-            "description": "Stable internal service URL; never contains an activation/generation.",
-            "type": "string"
-          },
-          "target_concurrency": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "tier": {
-            "type": "string"
-          },
-          "upstream_model": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "profile_id",
-          "tier",
-          "priority",
-          "service_url",
-          "upstream_model",
-          "ready",
-          "draining",
-          "min_replicas",
-          "max_replicas",
-          "current_replicas",
-          "target_concurrency",
-          "max_queue_depth",
-          "node_hourly_usd"
-        ],
-        "type": "object"
-      },
       "SavingsDay": {
         "description": "One UTC day of `OperationsSavings`, by when each operation finished.",
         "properties": {
@@ -7086,74 +5597,6 @@
         ],
         "type": "object"
       },
-      "ScaleRequest": {
-        "properties": {
-          "replicas": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "replicas"
-        ],
-        "type": "object"
-      },
-      "ScheduleWindow": {
-        "description": "Keeps at least `min_replicas` warm inside the window.",
-        "properties": {
-          "days": {
-            "description": "ISO weekdays, 1 = Monday.",
-            "items": {
-              "format": "int32",
-              "minimum": 0,
-              "type": "integer"
-            },
-            "type": "array"
-          },
-          "end": {
-            "type": "string"
-          },
-          "min_replicas": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "start": {
-            "description": "\"HH:MM\" local time; an end at or before the start runs past midnight.",
-            "type": "string"
-          },
-          "timezone": {
-            "description": "IANA name, e.g. \"America/New_York\".",
-            "type": "string"
-          }
-        },
-        "required": [
-          "days",
-          "start",
-          "end",
-          "timezone",
-          "min_replicas"
-        ],
-        "type": "object"
-      },
-      "ScopedPolicy": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Policy"
-          },
-          {
-            "properties": {
-              "name": {
-                "description": "The team name or profile id.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "name"
-            ],
-            "type": "object"
-          }
-        ]
-      },
       "ScriptConfiguration": {
         "properties": {
           "base64_script": {
@@ -7162,109 +5605,6 @@
         },
         "required": [
           "base64_script"
-        ],
-        "type": "object"
-      },
-      "SetClusterGateway": {
-        "properties": {
-          "gateway_url": {
-            "description": "http(s) origin; null or empty clears it.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "SetTeam": {
-        "properties": {
-          "team": {
-            "description": "Null removes the profile from its team.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "SloConfig": {
-        "properties": {
-          "default": {
-            "$ref": "#/components/schemas/SloThresholds",
-            "description": "The org default; code defaults until one is saved."
-          },
-          "overrides": {
-            "items": {
-              "$ref": "#/components/schemas/SloOverride"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "default",
-          "overrides"
-        ],
-        "type": "object"
-      },
-      "SloConfigUpsert": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/SloThresholds"
-          },
-          {
-            "properties": {
-              "profile_id": {
-                "description": "A profile id, or \"*\" for the org default.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "profile_id"
-            ],
-            "type": "object"
-          }
-        ]
-      },
-      "SloOverride": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/SloThresholds"
-          },
-          {
-            "properties": {
-              "profile_id": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "profile_id"
-            ],
-            "type": "object"
-          }
-        ]
-      },
-      "SloThresholds": {
-        "properties": {
-          "error_rate": {
-            "description": "Fraction of requests, 0 to 1.",
-            "format": "double",
-            "type": "number"
-          },
-          "inter_token_p95_ms": {
-            "format": "double",
-            "type": "number"
-          },
-          "ttft_p95_ms": {
-            "format": "double",
-            "type": "number"
-          }
-        },
-        "required": [
-          "ttft_p95_ms",
-          "error_rate",
-          "inter_token_p95_ms"
         ],
         "type": "object"
       },
@@ -8157,43 +6497,79 @@
         ],
         "type": "object"
       },
-      "Source": {
-        "enum": [
-          "profile",
-          "team",
-          "org",
-          "default"
-        ],
-        "type": "string"
-      },
-      "Sources": {
+      "SnapshotPush": {
+        "description": "What a spoke pushes every minute. Array elements are opaque apart from the fields\nthe summary and the decision log read; unknown fields are kept in the stored body.",
         "properties": {
-          "idle_seconds": {
-            "$ref": "#/components/schemas/Source"
+          "checkpoints": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
           },
-          "max_replicas": {
-            "$ref": "#/components/schemas/Source"
+          "clusterID": {
+            "format": "uuid",
+            "type": "string"
           },
-          "min_replicas": {
-            "$ref": "#/components/schemas/Source"
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/Decision"
+            },
+            "type": "array"
           },
-          "never_park": {
-            "$ref": "#/components/schemas/Source"
+          "flow": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
           },
-          "priority": {
-            "$ref": "#/components/schemas/Source"
+          "generatedAt": {
+            "format": "date-time",
+            "type": "string"
           },
-          "schedules": {
-            "$ref": "#/components/schemas/Source"
+          "gpus": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "models": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "policies": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "rollouts": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "spokeVersion": {
+            "type": "string"
+          },
+          "workloads": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
-          "min_replicas",
-          "max_replicas",
-          "idle_seconds",
-          "priority",
-          "never_park",
-          "schedules"
+          "clusterID",
+          "spokeVersion",
+          "generatedAt"
         ],
         "type": "object"
       },
@@ -8231,33 +6607,6 @@
           "p50_ns",
           "p95_ns",
           "total_ns"
-        ],
-        "type": "object"
-      },
-      "StartLatency": {
-        "properties": {
-          "max_ms": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "median_ms": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "min_ms": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "samples": {
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "samples",
-          "min_ms",
-          "median_ms",
-          "max_ms"
         ],
         "type": "object"
       },
@@ -8355,6 +6704,42 @@
         ],
         "type": "object"
       },
+      "Summary": {
+        "description": "The cluster-list summary, read off a snapshot when it is stored.",
+        "properties": {
+          "gpusHeld": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "gpusTotal": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "modelsRunning": {
+            "description": "Models with at least one ready replica.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "providerSpendToday": {
+            "description": "Sum of `policies[].providerSpend`, which the spoke reports for today.",
+            "format": "double",
+            "type": "number"
+          },
+          "requestsLastHour": {
+            "description": "Sum of `flow[].requests`, which the spoke reports over the last hour.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "gpusHeld",
+          "gpusTotal",
+          "modelsRunning",
+          "requestsLastHour",
+          "providerSpendToday"
+        ],
+        "type": "object"
+      },
       "SystemInfo": {
         "description": "Memory and software of one node.",
         "properties": {
@@ -8428,156 +6813,6 @@
             ]
           }
         },
-        "type": "object"
-      },
-      "TelemetryBody": {
-        "description": "One record or a batch; Switchyard batches, older gateways send one per request.",
-        "oneOf": [
-          {
-            "items": {
-              "$ref": "#/components/schemas/TelemetryRecord"
-            },
-            "type": "array"
-          },
-          {
-            "$ref": "#/components/schemas/TelemetryRecord"
-          }
-        ]
-      },
-      "TelemetryRecord": {
-        "properties": {
-          "activation_path": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "classifier_latency_ms": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "classifier_profile_id": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "completion_tokens": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "decision_source": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "end_to_end_latency_ms": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "fallback_used": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "key_id": {
-            "description": "The API key the request was authorized with, from the authorize response.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "logical_model": {
-            "type": "string"
-          },
-          "mean_inter_token_ms": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "p95_inter_token_ms": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "profile_id": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "prompt_tokens": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "queue_ms": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "request_id": {
-            "type": "string"
-          },
-          "route_generation": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "status_code": {
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "stream_duration_ms": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "ttft_ms": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "upstream_attempts": {
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "request_id",
-          "logical_model"
-        ],
         "type": "object"
       },
       "TierSummary": {
@@ -8666,6 +6901,63 @@
           "succeeded",
           "failed",
           "fallbacks"
+        ],
+        "type": "object"
+      },
+      "TokenFactoryCluster": {
+        "properties": {
+          "clusterID": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clusterName": {
+            "type": "string"
+          },
+          "generatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastSeen": {
+            "description": "When the latest snapshot arrived.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "spokeVersion": {
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          }
+        },
+        "required": [
+          "clusterID",
+          "clusterName",
+          "lastSeen",
+          "spokeVersion",
+          "generatedAt",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "TokenFactoryStatus": {
+        "properties": {
+          "connected": {
+            "description": "Whether a snapshot arrived within the last five minutes.",
+            "type": "boolean"
+          },
+          "last_seen": {
+            "description": "When the latest snapshot arrived.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "spoke_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "connected",
+          "last_seen",
+          "spoke_version"
         ],
         "type": "object"
       },
@@ -8768,17 +7060,6 @@
         },
         "type": "object"
       },
-      "UpdateWebhook": {
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "enabled"
-        ],
-        "type": "object"
-      },
       "UploadUrlsResponse": {
         "properties": {
           "latest_upload_url": {
@@ -8827,47 +7108,133 @@
         ],
         "type": "object"
       },
-      "UsagePoint": {
-        "description": "One model's traffic in one time bucket.",
+      "UsageHour": {
         "properties": {
-          "bucket_start": {
+          "hour": {
+            "description": "Start of a UTC hour.",
             "format": "date-time",
             "type": "string"
           },
-          "completion_tokens": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "errors": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "logical_model": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/UsagePushRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "hour",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "UsagePush": {
+        "properties": {
+          "clusterID": {
+            "format": "uuid",
             "type": "string"
           },
-          "prompt_tokens": {
-            "format": "int64",
-            "type": "integer"
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/UsageHour"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clusterID",
+          "hours"
+        ],
+        "type": "object"
+      },
+      "UsagePushRow": {
+        "properties": {
+          "budgetCenter": {
+            "type": "string"
+          },
+          "gpuHours": {
+            "format": "double",
+            "type": "number"
+          },
+          "gpuUSD": {
+            "format": "double",
+            "type": "number"
+          },
+          "providerUSD": {
+            "format": "double",
+            "type": "number"
           },
           "requests": {
             "format": "int64",
             "type": "integer"
           },
-          "ttft_p50_ms": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
+          "team": {
+            "type": "string"
+          },
+          "tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "workload": {
+            "type": "string"
           }
         },
         "required": [
-          "bucket_start",
-          "logical_model",
+          "workload"
+        ],
+        "type": "object"
+      },
+      "UsageRow": {
+        "properties": {
+          "budgetCenter": {
+            "type": "string"
+          },
+          "clusterID": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "gpuHours": {
+            "format": "double",
+            "type": "number"
+          },
+          "gpuUSD": {
+            "format": "double",
+            "type": "number"
+          },
+          "hour": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "providerUSD": {
+            "format": "double",
+            "type": "number"
+          },
+          "requests": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "team": {
+            "type": "string"
+          },
+          "tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "workload": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clusterID",
+          "hour",
+          "workload",
+          "team",
+          "budgetCenter",
           "requests",
-          "errors",
-          "prompt_tokens",
-          "completion_tokens"
+          "tokens",
+          "providerUSD",
+          "gpuHours",
+          "gpuUSD"
         ],
         "type": "object"
       },
@@ -8895,41 +7262,6 @@
             ]
           }
         },
-        "type": "object"
-      },
-      "WorkerStart": {
-        "properties": {
-          "checkpoint_path": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "pod_name": {
-            "type": "string"
-          },
-          "ready_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "restored": {
-            "description": "True when a restore is bound to this worker pod.",
-            "type": "boolean"
-          },
-          "start_time_ms": {
-            "description": "PodScheduled to Ready, in milliseconds.",
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "pod_name",
-          "start_time_ms",
-          "restored"
-        ],
         "type": "object"
       },
       "WorkloadReq": {
@@ -12332,2815 +10664,6 @@
         ]
       }
     },
-    "/v1/inference/alerts/webhooks": {
-      "get": {
-        "operationId": "list_webhooks",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/AlertWebhook"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Alert webhooks"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "List alert webhooks",
-        "tags": [
-          "inference"
-        ]
-      },
-      "post": {
-        "operationId": "create_webhook",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateWebhook"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AlertWebhook"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Add an alert webhook; SLO breaches POST `{\"text\": ...}` to it",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/alerts/webhooks/{id}": {
-      "delete": {
-        "operationId": "delete_webhook",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Remove an alert webhook",
-        "tags": [
-          "inference"
-        ]
-      },
-      "put": {
-        "operationId": "update_webhook",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateWebhook"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AlertWebhook"
-                }
-              }
-            },
-            "description": "Updated"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Enable or disable an alert webhook",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/costs/config": {
-      "get": {
-        "operationId": "list_cost_config",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/CostConfig"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Cost rates"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "List cost rates",
-        "tags": [
-          "inference"
-        ]
-      },
-      "post": {
-        "operationId": "upsert_cost_config",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CostConfigUpsert"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CostConfig"
-                }
-              }
-            },
-            "description": "Cost rates saved"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Set cost rates for a profile",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/events": {
-      "get": {
-        "operationId": "events",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "hours",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "profile_id",
-            "required": false,
-            "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/InferenceEvent"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Worker starts, restores, checkpoints, terminations, scaling and lifecycle events, newest first"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Model events timeline",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/gateways": {
-      "get": {
-        "operationId": "list_gateways",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ClusterGateway"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Gateway per Kubernetes cluster"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "List cluster gateways",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/gateways/{cluster_id}": {
-      "put": {
-        "operationId": "set_gateway",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "cluster_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetClusterGateway"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClusterGateway"
-                }
-              }
-            },
-            "description": "Gateway saved"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Not an http(s) URL"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Cluster not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Set a cluster's public gateway URL",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/keys": {
-      "get": {
-        "operationId": "list_inference_keys",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/InferenceKeyView"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Issued keys"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "List issued inference keys",
-        "tags": [
-          "inference"
-        ]
-      },
-      "post": {
-        "operationId": "create_inference_key",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateInferenceKey"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatedInferenceKey"
-                }
-              }
-            },
-            "description": "Key issued (raw shown once)"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Issue a scoped inference API key",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/keys/{key_id}": {
-      "delete": {
-        "operationId": "delete_inference_key",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "key_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Key revoked"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Revoke an inference API key",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/lifecycle-events": {
-      "get": {
-        "operationId": "list_lifecycle_events",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Only events at or after this instant, so a poller can page forward.",
-            "in": "query",
-            "name": "since",
-            "required": false,
-            "schema": {
-              "format": "date-time",
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          {
-            "description": "Only this profile's events.",
-            "in": "query",
-            "name": "profile_id",
-            "required": false,
-            "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/LifecycleEventView"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Lifecycle events across all profiles"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "The cluster's recent lifecycle events across all profiles, time-ascending, so a\nUI can replay how the routing topology changed over time.",
-        "tags": [
-          "inference"
-        ]
-      },
-      "post": {
-        "description": "Documented at /inference/lifecycle-events (same collection as the GET) so\ngenerated SDKs get a single builder with both methods; the legacy\n/inference/lifecycle/events path collides with it under kiota's name\nsanitization, dropping the POST from the SDK. The legacy path stays\nregistered as an undocumented alias in api.rs for older clients.",
-        "operationId": "ingest_lifecycle_event",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LifecycleEnvelope"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Lifecycle event accepted"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Invalid envelope (schema version or kind)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Duplicate event_id"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "ServiceToken": []
-          }
-        ],
-        "summary": "Ingest one trusted lifecycle envelope over HTTP. Same event_id dedupe and\ntransactional ingestion as the RabbitMQ path.",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/metrics/series": {
-      "get": {
-        "description": "From the cluster's Prometheus recording rules (`cedana:inference_*`), shipped by the\nmonitoring stack. Empty when monitoring is off.",
-        "operationId": "metrics_series",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "hours",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "bucket_minutes",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MetricsSeries"
-                }
-              }
-            },
-            "description": "Per-model and fleet series, oldest first"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Engine and GPU metrics per model over time",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/models": {
-      "get": {
-        "operationId": "models",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "OpenAI models list"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Invalid API key"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "OpenAI-compatible model aliases",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/policies": {
-      "get": {
-        "operationId": "list_policies",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PolicyList"
-                }
-              }
-            },
-            "description": "Stored policies by scope"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Every policy: org default, teams and profiles",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/policies/org": {
-      "delete": {
-        "operationId": "delete_org_policy",
-        "responses": {
-          "204": {
-            "description": "Cleared"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Clear the org default policy",
-        "tags": [
-          "inference"
-        ]
-      },
-      "put": {
-        "operationId": "put_org_policy",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Policy"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Policy"
-                }
-              }
-            },
-            "description": "Saved"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Set the org default policy",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/policies/teams/{team}": {
-      "delete": {
-        "operationId": "delete_team_policy",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "team",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Cleared"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Clear a team's policy and caps",
-        "tags": [
-          "inference"
-        ]
-      },
-      "put": {
-        "operationId": "put_team_policy",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "team",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Policy"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Policy"
-                }
-              }
-            },
-            "description": "Saved"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Set a team's policy and caps",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/profiles": {
-      "get": {
-        "operationId": "list_profiles",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ProfileView"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Profiles and their live state"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "List deployment profiles with their state",
-        "tags": [
-          "inference"
-        ]
-      },
-      "post": {
-        "operationId": "create_profile",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateProfile"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeploymentProfile"
-                }
-              }
-            },
-            "description": "Profile created"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Create or update a deployment profile",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/profiles/{profile_id}": {
-      "delete": {
-        "description": "Removes the model's objects from its cluster, weights volume included, then the profile.",
-        "operationId": "delete_profile",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Delete a profile and its workload",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/profiles/{profile_id}/checkpoint": {
-      "post": {
-        "description": "An ordinary `checkpoint_pod` action on the newest ready worker; the checkpoint carries\nthe profile's `CEDANA_CHECKPOINT` name, so the next worker to start restores from it.",
-        "operationId": "checkpoint_profile",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "202": {
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "format": "uuid",
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Checkpoint action id"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "No ready worker to checkpoint"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Checkpoint a profile's running worker",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/profiles/{profile_id}/manifest": {
-      "get": {
-        "operationId": "profile_manifest",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "replicas",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProfileManifest"
-                }
-              }
-            },
-            "description": "Objects to apply"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Render a profile's Kubernetes objects at a replica count",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/profiles/{profile_id}/policy": {
-      "delete": {
-        "operationId": "delete_profile_policy",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Cleared"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Clear a profile's policy so it inherits its team's and the org's",
-        "tags": [
-          "inference"
-        ]
-      },
-      "get": {
-        "operationId": "get_profile_policy",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Policy"
-                }
-              }
-            },
-            "description": "The profile's policy"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "A profile's own policy; empty when it inherits everything",
-        "tags": [
-          "inference"
-        ]
-      },
-      "put": {
-        "operationId": "put_profile_policy",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Policy"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Policy"
-                }
-              }
-            },
-            "description": "Saved"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Set a profile's policy",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/profiles/{profile_id}/policy/effective": {
-      "get": {
-        "operationId": "get_effective_policy",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EffectivePolicyView"
-                }
-              }
-            },
-            "description": "Resolved policy"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "A profile's effective policy, with where each field came from",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/profiles/{profile_id}/scale": {
-      "post": {
-        "operationId": "scale_profile",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScaleRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeploymentProfile"
-                }
-              }
-            },
-            "description": "Scaling"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Outside the profile's replica bounds"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "A team cap blocks the scale-up"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Scale a profile; 0 scales it to zero",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/profiles/{profile_id}/team": {
-      "put": {
-        "operationId": "set_profile_team",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetTeam"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Saved"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Put a profile in a team, or take it out with null",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/router/authorize": {
-      "post": {
-        "operationId": "authorize",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AuthorizeRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthorizeResponse"
-                }
-              }
-            },
-            "description": "Authorization issued"
-          },
-          "402": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Key budget exhausted"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Model not allowed for this API key"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Unknown logical model"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Rate limit exceeded"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Authenticate with the inbound Cedana inference key and issue an opaque\nauthorization that resolve consumes exactly once.",
-        "tags": [
-          "Router"
-        ]
-      }
-    },
-    "/v1/inference/router/config": {
-      "get": {
-        "operationId": "router_config",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RouterConfig"
-                }
-              }
-            },
-            "description": "Routing snapshot"
-          },
-          "304": {
-            "description": "Generation unchanged"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "ServiceToken": []
-          }
-        ],
-        "summary": "Full routing snapshot for Switchyard, service-token-only. Generation is the sum of\nthe route generations; `If-None-Match: \"<generation>\"` gets a 304.",
-        "tags": [
-          "Router"
-        ]
-      }
-    },
-    "/v1/inference/router/resolve": {
-      "post": {
-        "operationId": "resolve",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResolveRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResolveResponse"
-                }
-              }
-            },
-            "description": "Target assigned"
-          },
-          "202": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PendingResponse"
-                }
-              }
-            },
-            "description": "Activation pending"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Authorization consumed by a target that is gone"
-          },
-          "410": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Authorization expired"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Queue full, activation deadline exceeded or a team cap reached"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "ServiceToken": []
-          }
-        ],
-        "summary": "Assign exactly one target for an authorized request, service-token only. A row lock\nconsumes the authorization once.",
-        "tags": [
-          "Router"
-        ]
-      }
-    },
-    "/v1/inference/router/telemetry": {
-      "post": {
-        "operationId": "router_telemetry",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TelemetryBody"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Records ingested"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "ServiceToken": []
-          }
-        ],
-        "summary": "Accept completed-request records from Switchyard, service-token-only, in one\ntransaction. Idempotent by request_id: replays of a completed record are no-ops.",
-        "tags": [
-          "Router"
-        ]
-      }
-    },
-    "/v1/inference/slo": {
-      "get": {
-        "operationId": "slo",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "hours",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ModelSlo"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Service levels and breaches per model and profile"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Per-model SLOs",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/slo/config": {
-      "get": {
-        "operationId": "get_slo_config",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SloConfig"
-                }
-              }
-            },
-            "description": "Org default and per-profile thresholds"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "SLO thresholds",
-        "tags": [
-          "inference"
-        ]
-      },
-      "put": {
-        "operationId": "put_slo_config",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SloConfigUpsert"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SloOverride"
-                }
-              }
-            },
-            "description": "Thresholds saved"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Profile not found"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Set SLO thresholds for a profile, or the org default with profile_id \"*\"",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/slo/config/{profile_id}": {
-      "delete": {
-        "operationId": "delete_slo_config",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Reset"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Reset a profile's thresholds to the org default (\"*\" resets the default to code defaults)",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/startup-comparison": {
-      "get": {
-        "operationId": "inference_startup_comparison",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ProfileStartupComparison"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Cold versus restore worker startup, per profile"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Cold start against restore, per profile. Measured from the workers that ran, not\nestimated.",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/usage": {
-      "get": {
-        "operationId": "usage",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "hours",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "\"key\" splits each model's row by the API key (customer) that sent it.",
-            "in": "query",
-            "name": "by",
-            "required": false,
-            "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ModelUsage"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Per-model usage over the window"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Tokens and latency served per model",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
-    "/v1/inference/usage/series": {
-      "get": {
-        "operationId": "usage_series",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "hours",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "bucket_minutes",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/UsagePoint"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Per-model traffic in fixed buckets, oldest first"
-          },
-          "4XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Client error"
-          },
-          "5XX": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            },
-            "description": "Server error"
-          }
-        },
-        "security": [
-          {
-            "Token": []
-          }
-        ],
-        "summary": "Traffic per model over time",
-        "tags": [
-          "inference"
-        ]
-      }
-    },
     "/v1/install": {
       "get": {
         "operationId": "download_install_script",
@@ -16927,7 +12450,7 @@
     },
     "/v1/metrics/ingest": {
       "post": {
-        "description": "Newline-delimited JSON from the cluster's Vector agent, written straight to the tables the\ninference dashboard reads, so clusters ship metrics with their org token alone.",
+        "description": "Newline-delimited JSON from the cluster's Vector agent; GPU (DCGM) rows are written straight\nto `gpu_metrics`, so clusters ship metrics with their org token alone.",
         "operationId": "ingest",
         "requestBody": {
           "content": {
@@ -22811,6 +18334,521 @@
         ]
       }
     },
+    "/v1/token-factory/clusters": {
+      "get": {
+        "description": "Every cluster whose spoke has pushed a snapshot, with a summary of the latest one.",
+        "operationId": "list_clusters",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TokenFactoryCluster"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Clusters with a spoke"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "Token": []
+          }
+        ],
+        "summary": "List Token Factory clusters",
+        "tags": [
+          "Token Factory"
+        ]
+      }
+    },
+    "/v1/token-factory/clusters/{cluster_id}/snapshot": {
+      "get": {
+        "description": "The latest snapshot exactly as the spoke pushed it.",
+        "operationId": "get_snapshot",
+        "parameters": [
+          {
+            "description": "Cluster the spoke runs in",
+            "in": "path",
+            "name": "cluster_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Latest snapshot"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "No snapshot for this cluster"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "Token": []
+          }
+        ],
+        "summary": "Get a cluster's snapshot",
+        "tags": [
+          "Token Factory"
+        ]
+      },
+      "post": {
+        "description": "Replaces the cluster's latest snapshot and appends its planner decisions; a resent\nsnapshot adds no duplicate decisions.",
+        "operationId": "push_snapshot",
+        "parameters": [
+          {
+            "description": "Cluster the spoke runs in",
+            "in": "path",
+            "name": "cluster_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnapshotPush"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "clusterID does not match the path"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Not a service credential"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Unknown cluster"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Body over 8 MiB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Malformed body"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "Token": []
+          }
+        ],
+        "summary": "Push a snapshot",
+        "tags": [
+          "Token Factory"
+        ]
+      }
+    },
+    "/v1/token-factory/clusters/{cluster_id}/usage": {
+      "post": {
+        "description": "Upserts by (cluster, hour, workload), so resending an hour replaces its rows.",
+        "operationId": "push_usage",
+        "parameters": [
+          {
+            "description": "Cluster the spoke runs in",
+            "in": "path",
+            "name": "cluster_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsagePush"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "clusterID mismatch, an hour not on the hour, or an empty workload"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Not a service credential"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Unknown cluster"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Body over 8 MiB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Malformed body"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "Token": []
+          }
+        ],
+        "summary": "Push hourly usage",
+        "tags": [
+          "Token Factory"
+        ]
+      }
+    },
+    "/v1/token-factory/decisions": {
+      "get": {
+        "description": "Newest first; each is the decision as pushed, with `clusterID` added.",
+        "operationId": "list_decisions",
+        "parameters": [
+          {
+            "description": "Only this cluster's decisions.",
+            "in": "query",
+            "name": "cluster",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "At most this many, 1 to 1000 (default 100).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Decisions, newest first"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "limit out of range"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "Token": []
+          }
+        ],
+        "summary": "List planner decisions",
+        "tags": [
+          "Token Factory"
+        ]
+      }
+    },
+    "/v1/token-factory/usage": {
+      "get": {
+        "description": "Rows ordered by hour, then cluster and workload.",
+        "operationId": "list_usage",
+        "parameters": [
+          {
+            "description": "Only this cluster's usage.",
+            "in": "query",
+            "name": "cluster",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hours at or after this instant (default 24 hours before `to`).",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hours before this instant (default now).",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsageRow"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Hourly usage rows"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "from is not before to"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "Token": []
+          }
+        ],
+        "summary": "List hourly usage",
+        "tags": [
+          "Token Factory"
+        ]
+      }
+    },
     "/v1/user": {
       "get": {
         "operationId": "get",
@@ -22943,12 +18981,8 @@
       "name": "Otel"
     },
     {
-      "description": "Cedana inference control plane",
-      "name": "inference"
-    },
-    {
-      "description": "Cedana API for the inference router",
-      "name": "Router"
+      "description": "Token Factory state pushed by each cluster's spoke",
+      "name": "Token Factory"
     },
     {
       "description": "Cedana API for instance type pricing",

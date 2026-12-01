@@ -31,7 +31,7 @@ class IngestRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: bytes, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[bytes]:
         """
-        Newline-delimited JSON from the cluster's Vector agent, written straight to the tables theinference dashboard reads, so clusters ship metrics with their org token alone.
+        Newline-delimited JSON from the cluster's Vector agent; GPU (DCGM) rows are written straightto `gpu_metrics`, so clusters ship metrics with their org token alone.
         param body: Binary request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: bytes
@@ -52,7 +52,7 @@ class IngestRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: bytes, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Newline-delimited JSON from the cluster's Vector agent, written straight to the tables theinference dashboard reads, so clusters ship metrics with their org token alone.
+        Newline-delimited JSON from the cluster's Vector agent; GPU (DCGM) rows are written straightto `gpu_metrics`, so clusters ship metrics with their org token alone.
         param body: Binary request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
