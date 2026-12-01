@@ -21128,7 +21128,7 @@
     },
     "/v1/slurm/checkpoints/deprecate/{id}": {
       "patch": {
-        "description": "Has the cluster's `cedana-slurm` daemon delete the checkpoint's files, then marks the checkpoint deprecated.\nThe checkpoint is kept if its files could not be deleted.",
+        "description": "Marks the checkpoint deprecated. A `csx://` checkpoint is also deleted: every CSX node of its cluster is\nasked to drop it, which is not waited for, and the checkpoint is kept if the request reached no node. A\ncheckpoint in other remote storage is deprecated without deleting its files.",
         "operationId": "deprecate",
         "parameters": [
           {
@@ -21180,7 +21180,7 @@
                 }
               }
             },
-            "description": "Checkpoint is at a local path, is still being persisted, or has files but no cluster to delete them from"
+            "description": "Checkpoint is at a local path, or is in CSX with no cluster to delete it from"
           },
           "4XX": {
             "content": {
@@ -21210,7 +21210,7 @@
                 }
               }
             },
-            "description": "Daemon could not delete the checkpoint"
+            "description": "The delete request could not be sent to the cluster's CSX nodes"
           },
           "504": {
             "content": {
@@ -21220,7 +21220,7 @@
                 }
               }
             },
-            "description": "No daemon on the cluster answered in time"
+            "description": "No CSX node on the cluster received the delete request"
           },
           "5XX": {
             "content": {

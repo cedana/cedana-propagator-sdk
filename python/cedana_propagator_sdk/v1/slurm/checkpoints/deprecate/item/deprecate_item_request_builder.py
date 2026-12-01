@@ -31,7 +31,7 @@ class DeprecateItemRequestBuilder(BaseRequestBuilder):
     
     async def patch(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[str]:
         """
-        Has the cluster's `cedana-slurm` daemon delete the checkpoint's files, then marks the checkpoint deprecated.The checkpoint is kept if its files could not be deleted.
+        Marks the checkpoint deprecated. A `csx://` checkpoint is also deleted: every CSX node of its cluster isasked to drop it, which is not waited for, and the checkpoint is kept if the request reached no node. Acheckpoint in other remote storage is deprecated without deleting its files.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[str]
         """
@@ -55,7 +55,7 @@ class DeprecateItemRequestBuilder(BaseRequestBuilder):
     
     def to_patch_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Has the cluster's `cedana-slurm` daemon delete the checkpoint's files, then marks the checkpoint deprecated.The checkpoint is kept if its files could not be deleted.
+        Marks the checkpoint deprecated. A `csx://` checkpoint is also deleted: every CSX node of its cluster isasked to drop it, which is not waited for, and the checkpoint is kept if the request reached no node. Acheckpoint in other remote storage is deprecated without deleting its files.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
