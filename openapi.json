@@ -6628,13 +6628,46 @@
         "type": "object"
       },
       "ProfileSpec": {
-        "description": "A ModelSpec, or with \"kind\": \"container\" a ContainerSpec",
+        "description": "A ModelSpec, with no kind or \"kind\": \"dynamo\", or a ContainerSpec with \"kind\": \"container\"",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/ModelSpec"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelSpec"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "dynamo"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            ]
           },
           {
-            "$ref": "#/components/schemas/ContainerSpec"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContainerSpec"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "container"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              }
+            ]
           }
         ]
       },
@@ -13974,6 +14007,16 @@
               }
             },
             "description": "Bad request"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Being removed, or the update changes the profile's kind"
           },
           "4XX": {
             "content": {

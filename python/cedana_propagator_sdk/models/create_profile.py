@@ -7,7 +7,6 @@ from uuid import UUID
 
 if TYPE_CHECKING:
     from .api_kind import ApiKind
-    from .profile_spec import ProfileSpec
 
 @dataclass
 class CreateProfile(AdditionalDataHolder, Parsable):
@@ -28,8 +27,6 @@ class CreateProfile(AdditionalDataHolder, Parsable):
     max_replicas: Optional[int] = None
     # The min_replicas property
     min_replicas: Optional[int] = None
-    # A Dynamo model, or with `"kind": "container"` any HTTP server image.
-    model: Optional[ProfileSpec] = None
     # The namespace property
     namespace: Optional[str] = None
     # The profile_id property
@@ -58,10 +55,8 @@ class CreateProfile(AdditionalDataHolder, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .api_kind import ApiKind
-        from .profile_spec import ProfileSpec
 
         from .api_kind import ApiKind
-        from .profile_spec import ProfileSpec
 
         fields: dict[str, Callable[[Any], None]] = {
             "api_kind": lambda n : setattr(self, 'api_kind', n.get_enum_value(ApiKind)),
@@ -71,7 +66,6 @@ class CreateProfile(AdditionalDataHolder, Parsable):
             "max_queue_depth": lambda n : setattr(self, 'max_queue_depth', n.get_int_value()),
             "max_replicas": lambda n : setattr(self, 'max_replicas', n.get_int_value()),
             "min_replicas": lambda n : setattr(self, 'min_replicas', n.get_int_value()),
-            "model": lambda n : setattr(self, 'model', n.get_object_value(ProfileSpec)),
             "namespace": lambda n : setattr(self, 'namespace', n.get_str_value()),
             "profile_id": lambda n : setattr(self, 'profile_id', n.get_str_value()),
             "scale_down_idle_seconds": lambda n : setattr(self, 'scale_down_idle_seconds', n.get_int_value()),
@@ -95,7 +89,6 @@ class CreateProfile(AdditionalDataHolder, Parsable):
         writer.write_int_value("max_queue_depth", self.max_queue_depth)
         writer.write_int_value("max_replicas", self.max_replicas)
         writer.write_int_value("min_replicas", self.min_replicas)
-        writer.write_object_value("model", self.model)
         writer.write_str_value("namespace", self.namespace)
         writer.write_str_value("profile_id", self.profile_id)
         writer.write_int_value("scale_down_idle_seconds", self.scale_down_idle_seconds)

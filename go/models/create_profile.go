@@ -26,7 +26,7 @@ type CreateProfile struct {
 	// The min_replicas property
 	min_replicas *int32
 	// A Dynamo model, or with `"kind": "container"` any HTTP server image.
-	model ProfileSpecable
+	model i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable
 	// The namespace property
 	namespace *string
 	// The profile_id property
@@ -151,12 +151,12 @@ func (m *CreateProfile) GetFieldDeserializers() map[string]func(i878a80d2330e89d
 		return nil
 	}
 	res["model"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
-		val, err := n.GetObjectValue(CreateProfileSpecFromDiscriminatorValue)
+		val, err := n.GetObjectValue(i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.CreateUntypedNodeFromDiscriminatorValue)
 		if err != nil {
 			return err
 		}
 		if val != nil {
-			m.SetModel(val.(ProfileSpecable))
+			m.SetModel(val.(i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable))
 		}
 		return nil
 	}
@@ -238,8 +238,8 @@ func (m *CreateProfile) GetMinReplicas() *int32 {
 }
 
 // GetModel gets the model property value. A Dynamo model, or with `"kind": "container"` any HTTP server image.
-// returns a ProfileSpecable when successful
-func (m *CreateProfile) GetModel() ProfileSpecable {
+// returns a UntypedNodeable when successful
+func (m *CreateProfile) GetModel() i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable {
 	return m.model
 }
 
@@ -404,7 +404,7 @@ func (m *CreateProfile) SetMinReplicas(value *int32) {
 }
 
 // SetModel sets the model property value. A Dynamo model, or with `"kind": "container"` any HTTP server image.
-func (m *CreateProfile) SetModel(value ProfileSpecable) {
+func (m *CreateProfile) SetModel(value i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable) {
 	m.model = value
 }
 
@@ -443,7 +443,7 @@ type CreateProfileable interface {
 	GetMaxQueueDepth() *int32
 	GetMaxReplicas() *int32
 	GetMinReplicas() *int32
-	GetModel() ProfileSpecable
+	GetModel() i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable
 	GetNamespace() *string
 	GetProfileId() *string
 	GetScaleDownIdleSeconds() *int64
@@ -456,7 +456,7 @@ type CreateProfileable interface {
 	SetMaxQueueDepth(value *int32)
 	SetMaxReplicas(value *int32)
 	SetMinReplicas(value *int32)
-	SetModel(value ProfileSpecable)
+	SetModel(value i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable)
 	SetNamespace(value *string)
 	SetProfileId(value *string)
 	SetScaleDownIdleSeconds(value *int64)

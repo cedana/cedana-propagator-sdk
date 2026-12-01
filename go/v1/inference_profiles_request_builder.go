@@ -85,6 +85,7 @@ func (m *InferenceProfilesRequestBuilder) Get(ctx context.Context, requestConfig
 // Post create or update a deployment profile
 // returns a DeploymentProfileable when successful
 // returns a HttpError error when the service returns a 400 status code
+// returns a HttpError error when the service returns a 409 status code
 // returns a HttpError error when the service returns a 4XX or 5XX status code
 func (m *InferenceProfilesRequestBuilder) Post(ctx context.Context, body i89856fb30cc728ac649e5f2184f35b3dbca9c394c0e717f9e3ad3070b5506e89.CreateProfileable, requestConfiguration *InferenceProfilesRequestBuilderPostRequestConfiguration) (i89856fb30cc728ac649e5f2184f35b3dbca9c394c0e717f9e3ad3070b5506e89.DeploymentProfileable, error) {
 	requestInfo, err := m.ToPostRequestInformation(ctx, body, requestConfiguration)
@@ -93,6 +94,7 @@ func (m *InferenceProfilesRequestBuilder) Post(ctx context.Context, body i89856f
 	}
 	errorMapping := i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.ErrorMappings{
 		"400": i89856fb30cc728ac649e5f2184f35b3dbca9c394c0e717f9e3ad3070b5506e89.CreateHttpErrorFromDiscriminatorValue,
+		"409": i89856fb30cc728ac649e5f2184f35b3dbca9c394c0e717f9e3ad3070b5506e89.CreateHttpErrorFromDiscriminatorValue,
 		"XXX": i89856fb30cc728ac649e5f2184f35b3dbca9c394c0e717f9e3ad3070b5506e89.CreateHttpErrorFromDiscriminatorValue,
 	}
 	res, err := m.BaseRequestBuilder.RequestAdapter.Send(ctx, requestInfo, i89856fb30cc728ac649e5f2184f35b3dbca9c394c0e717f9e3ad3070b5506e89.CreateDeploymentProfileFromDiscriminatorValue, errorMapping)

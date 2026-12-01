@@ -6,9 +6,6 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from typing import Any, Optional, TYPE_CHECKING, Union
 from uuid import UUID
 
-if TYPE_CHECKING:
-    from .profile_spec import ProfileSpec
-
 @dataclass
 class DeploymentProfile(AdditionalDataHolder, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
@@ -48,8 +45,6 @@ class DeploymentProfile(AdditionalDataHolder, Parsable):
     ready_at: Optional[datetime.datetime] = None
     # The scale_down_idle_seconds property
     scale_down_idle_seconds: Optional[int] = None
-    # A ModelSpec, or with "kind": "container" a ContainerSpec
-    spec: Optional[ProfileSpec] = None
     # The target_concurrency property
     target_concurrency: Optional[int] = None
     # The team whose policy and caps apply; null for none.
@@ -71,10 +66,6 @@ class DeploymentProfile(AdditionalDataHolder, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .profile_spec import ProfileSpec
-
-        from .profile_spec import ProfileSpec
-
         fields: dict[str, Callable[[Any], None]] = {
             "api_kind": lambda n : setattr(self, 'api_kind', n.get_str_value()),
             "backend_url": lambda n : setattr(self, 'backend_url', n.get_str_value()),
@@ -93,7 +84,6 @@ class DeploymentProfile(AdditionalDataHolder, Parsable):
             "profile_revision": lambda n : setattr(self, 'profile_revision', n.get_str_value()),
             "ready_at": lambda n : setattr(self, 'ready_at', n.get_datetime_value()),
             "scale_down_idle_seconds": lambda n : setattr(self, 'scale_down_idle_seconds', n.get_int_value()),
-            "spec": lambda n : setattr(self, 'spec', n.get_object_value(ProfileSpec)),
             "target_concurrency": lambda n : setattr(self, 'target_concurrency', n.get_int_value()),
             "team": lambda n : setattr(self, 'team', n.get_str_value()),
         }
@@ -124,7 +114,6 @@ class DeploymentProfile(AdditionalDataHolder, Parsable):
         writer.write_str_value("profile_revision", self.profile_revision)
         writer.write_datetime_value("ready_at", self.ready_at)
         writer.write_int_value("scale_down_idle_seconds", self.scale_down_idle_seconds)
-        writer.write_object_value("spec", self.spec)
         writer.write_int_value("target_concurrency", self.target_concurrency)
         writer.write_str_value("team", self.team)
         writer.write_additional_data_value(self.additional_data)

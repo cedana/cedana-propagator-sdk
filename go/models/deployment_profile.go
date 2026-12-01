@@ -46,8 +46,8 @@ type DeploymentProfile struct {
 	ready_at *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time
 	// The scale_down_idle_seconds property
 	scale_down_idle_seconds *int64
-	// A ModelSpec, or with "kind": "container" a ContainerSpec
-	spec ProfileSpecable
+	// A ModelSpec, with no kind or "kind": "dynamo", or a ContainerSpec with "kind": "container"
+	spec i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable
 	// The target_concurrency property
 	target_concurrency *int32
 	// The team whose policy and caps apply; null for none.
@@ -290,12 +290,12 @@ func (m *DeploymentProfile) GetFieldDeserializers() map[string]func(i878a80d2330
 		return nil
 	}
 	res["spec"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
-		val, err := n.GetObjectValue(CreateProfileSpecFromDiscriminatorValue)
+		val, err := n.GetObjectValue(i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.CreateUntypedNodeFromDiscriminatorValue)
 		if err != nil {
 			return err
 		}
 		if val != nil {
-			m.SetSpec(val.(ProfileSpecable))
+			m.SetSpec(val.(i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable))
 		}
 		return nil
 	}
@@ -382,9 +382,9 @@ func (m *DeploymentProfile) GetScaleDownIdleSeconds() *int64 {
 	return m.scale_down_idle_seconds
 }
 
-// GetSpec gets the spec property value. A ModelSpec, or with "kind": "container" a ContainerSpec
-// returns a ProfileSpecable when successful
-func (m *DeploymentProfile) GetSpec() ProfileSpecable {
+// GetSpec gets the spec property value. A ModelSpec, with no kind or "kind": "dynamo", or a ContainerSpec with "kind": "container"
+// returns a UntypedNodeable when successful
+func (m *DeploymentProfile) GetSpec() i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable {
 	return m.spec
 }
 
@@ -621,8 +621,8 @@ func (m *DeploymentProfile) SetScaleDownIdleSeconds(value *int64) {
 	m.scale_down_idle_seconds = value
 }
 
-// SetSpec sets the spec property value. A ModelSpec, or with "kind": "container" a ContainerSpec
-func (m *DeploymentProfile) SetSpec(value ProfileSpecable) {
+// SetSpec sets the spec property value. A ModelSpec, with no kind or "kind": "dynamo", or a ContainerSpec with "kind": "container"
+func (m *DeploymentProfile) SetSpec(value i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable) {
 	m.spec = value
 }
 
@@ -656,7 +656,7 @@ type DeploymentProfileable interface {
 	GetProfileRevision() *string
 	GetReadyAt() *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time
 	GetScaleDownIdleSeconds() *int64
-	GetSpec() ProfileSpecable
+	GetSpec() i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable
 	GetTargetConcurrency() *int32
 	GetTeam() *string
 	SetApiKind(value *string)
@@ -676,7 +676,7 @@ type DeploymentProfileable interface {
 	SetProfileRevision(value *string)
 	SetReadyAt(value *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time)
 	SetScaleDownIdleSeconds(value *int64)
-	SetSpec(value ProfileSpecable)
+	SetSpec(value i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.UntypedNodeable)
 	SetTargetConcurrency(value *int32)
 	SetTeam(value *string)
 }
