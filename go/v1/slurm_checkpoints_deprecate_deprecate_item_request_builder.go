@@ -37,7 +37,7 @@ func NewSlurmCheckpointsDeprecateDeprecateItemRequestBuilder(rawUrl string, requ
 	return NewSlurmCheckpointsDeprecateDeprecateItemRequestBuilderInternal(urlParams, requestAdapter)
 }
 
-// Patch marks the checkpoint deprecated. A `csx://` checkpoint is also deleted: every CSX node of its cluster isasked to drop it, which is not waited for, and the checkpoint is kept if the request reached no node. Acheckpoint in other remote storage is deprecated without deleting its files.
+// Patch marks the checkpoint deprecated. A `csx://` checkpoint is also deleted: every CSX node of its cluster isasked to drop it, which is not waited for, and the checkpoint is kept if the request reached no node. Acheckpoint at a local path or in other remote storage is deprecated without deleting its files.
 // returns a *string when successful
 // returns a HttpError error when the service returns a 400 status code
 // returns a HttpError error when the service returns a 404 status code
@@ -70,7 +70,7 @@ func (m *SlurmCheckpointsDeprecateDeprecateItemRequestBuilder) Patch(ctx context
 	return res.(*string), nil
 }
 
-// ToPatchRequestInformation marks the checkpoint deprecated. A `csx://` checkpoint is also deleted: every CSX node of its cluster isasked to drop it, which is not waited for, and the checkpoint is kept if the request reached no node. Acheckpoint in other remote storage is deprecated without deleting its files.
+// ToPatchRequestInformation marks the checkpoint deprecated. A `csx://` checkpoint is also deleted: every CSX node of its cluster isasked to drop it, which is not waited for, and the checkpoint is kept if the request reached no node. Acheckpoint at a local path or in other remote storage is deprecated without deleting its files.
 // returns a *RequestInformation when successful
 func (m *SlurmCheckpointsDeprecateDeprecateItemRequestBuilder) ToPatchRequestInformation(ctx context.Context, requestConfiguration *SlurmCheckpointsDeprecateDeprecateItemRequestBuilderPatchRequestConfiguration) (*i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.RequestInformation, error) {
 	requestInfo := i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.NewRequestInformationWithMethodAndUrlTemplateAndPathParameters(i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.PATCH, m.BaseRequestBuilder.UrlTemplate, m.BaseRequestBuilder.PathParameters)

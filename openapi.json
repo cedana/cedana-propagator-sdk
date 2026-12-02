@@ -21128,7 +21128,7 @@
     },
     "/v1/slurm/checkpoints/deprecate/{id}": {
       "patch": {
-        "description": "Marks the checkpoint deprecated. A `csx://` checkpoint is also deleted: every CSX node of its cluster is\nasked to drop it, which is not waited for, and the checkpoint is kept if the request reached no node. A\ncheckpoint in other remote storage is deprecated without deleting its files.",
+        "description": "Marks the checkpoint deprecated. A `csx://` checkpoint is also deleted: every CSX node of its cluster is\nasked to drop it, which is not waited for, and the checkpoint is kept if the request reached no node. A\ncheckpoint at a local path or in other remote storage is deprecated without deleting its files.",
         "operationId": "deprecate",
         "parameters": [
           {
@@ -21180,7 +21180,7 @@
                 }
               }
             },
-            "description": "Checkpoint is at a local path, or is in CSX with no cluster to delete it from"
+            "description": "Checkpoint is in CSX with no cluster to delete it from"
           },
           "4XX": {
             "content": {
