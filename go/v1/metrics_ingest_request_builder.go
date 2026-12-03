@@ -37,7 +37,7 @@ func NewMetricsIngestRequestBuilder(rawUrl string, requestAdapter i2ae4187f7daee
 	return NewMetricsIngestRequestBuilderInternal(urlParams, requestAdapter)
 }
 
-// Post newline-delimited JSON from the cluster's Vector agent, written straight to the tables theinference dashboard reads, so clusters ship metrics with their org token alone.
+// Post newline-delimited JSON from the cluster's Vector agent; GPU (DCGM) rows are written straightto `gpu_metrics`, so clusters ship metrics with their org token alone.
 // returns a []byte when successful
 // returns a HttpError error when the service returns a 4XX or 5XX status code
 func (m *MetricsIngestRequestBuilder) Post(ctx context.Context, body []byte, requestConfiguration *MetricsIngestRequestBuilderPostRequestConfiguration) ([]byte, error) {
@@ -58,7 +58,7 @@ func (m *MetricsIngestRequestBuilder) Post(ctx context.Context, body []byte, req
 	return res.([]byte), nil
 }
 
-// ToPostRequestInformation newline-delimited JSON from the cluster's Vector agent, written straight to the tables theinference dashboard reads, so clusters ship metrics with their org token alone.
+// ToPostRequestInformation newline-delimited JSON from the cluster's Vector agent; GPU (DCGM) rows are written straightto `gpu_metrics`, so clusters ship metrics with their org token alone.
 // returns a *RequestInformation when successful
 func (m *MetricsIngestRequestBuilder) ToPostRequestInformation(ctx context.Context, body []byte, requestConfiguration *MetricsIngestRequestBuilderPostRequestConfiguration) (*i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.RequestInformation, error) {
 	requestInfo := i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.NewRequestInformationWithMethodAndUrlTemplateAndPathParameters(i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.POST, m.BaseRequestBuilder.UrlTemplate, m.BaseRequestBuilder.PathParameters)

@@ -99,12 +99,6 @@ func (m *V1RequestBuilder) Hosts() *HostsRequestBuilder {
 	return NewHostsRequestBuilderInternal(m.BaseRequestBuilder.PathParameters, m.BaseRequestBuilder.RequestAdapter)
 }
 
-// Inference the inference property
-// returns a *InferenceRequestBuilder when successful
-func (m *V1RequestBuilder) Inference() *InferenceRequestBuilder {
-	return NewInferenceRequestBuilderInternal(m.BaseRequestBuilder.PathParameters, m.BaseRequestBuilder.RequestAdapter)
-}
-
 // Install the install property
 // returns a *InstallRequestBuilder when successful
 func (m *V1RequestBuilder) Install() *InstallRequestBuilder {
@@ -187,6 +181,12 @@ func (m *V1RequestBuilder) Restores() *RestoresRequestBuilder {
 // returns a *SlurmRequestBuilder when successful
 func (m *V1RequestBuilder) Slurm() *SlurmRequestBuilder {
 	return NewSlurmRequestBuilderInternal(m.BaseRequestBuilder.PathParameters, m.BaseRequestBuilder.RequestAdapter)
+}
+
+// TokenFactory the tokenFactory property
+// returns a *TokenFactoryRequestBuilder when successful
+func (m *V1RequestBuilder) TokenFactory() *TokenFactoryRequestBuilder {
+	return NewTokenFactoryRequestBuilderInternal(m.BaseRequestBuilder.PathParameters, m.BaseRequestBuilder.RequestAdapter)
 }
 
 // User the user property
