@@ -18,7 +18,6 @@ if TYPE_CHECKING:
     from .files.files_request_builder import FilesRequestBuilder
     from .health.health_request_builder import HealthRequestBuilder
     from .hosts.hosts_request_builder import HostsRequestBuilder
-    from .inference.inference_request_builder import InferenceRequestBuilder
     from .install.install_request_builder import InstallRequestBuilder
     from .instances.instances_request_builder import InstancesRequestBuilder
     from .jobs.jobs_request_builder import JobsRequestBuilder
@@ -33,6 +32,7 @@ if TYPE_CHECKING:
     from .restore.restore_request_builder import RestoreRequestBuilder
     from .restores.restores_request_builder import RestoresRequestBuilder
     from .slurm.slurm_request_builder import SlurmRequestBuilder
+    from .token_factory.token_factory_request_builder import TokenFactoryRequestBuilder
     from .user.user_request_builder import UserRequestBuilder
 
 class V1RequestBuilder(BaseRequestBuilder):
@@ -155,15 +155,6 @@ class V1RequestBuilder(BaseRequestBuilder):
         from .hosts.hosts_request_builder import HostsRequestBuilder
 
         return HostsRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def inference(self) -> InferenceRequestBuilder:
-        """
-        The inference property
-        """
-        from .inference.inference_request_builder import InferenceRequestBuilder
-
-        return InferenceRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def install(self) -> InstallRequestBuilder:
@@ -290,6 +281,15 @@ class V1RequestBuilder(BaseRequestBuilder):
         from .slurm.slurm_request_builder import SlurmRequestBuilder
 
         return SlurmRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def token_factory(self) -> TokenFactoryRequestBuilder:
+        """
+        The tokenFactory property
+        """
+        from .token_factory.token_factory_request_builder import TokenFactoryRequestBuilder
+
+        return TokenFactoryRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def user(self) -> UserRequestBuilder:
