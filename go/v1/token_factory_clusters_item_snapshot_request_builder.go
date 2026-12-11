@@ -92,7 +92,7 @@ func (m *TokenFactoryClustersItemSnapshotRequestBuilder) GetAsSnapshotGetRespons
 	return res.(TokenFactoryClustersItemSnapshotGetResponseable), nil
 }
 
-// Post replaces the cluster's latest snapshot and appends its planner decisions; a resentsnapshot adds no duplicate decisions.
+// Post replaces the cluster's latest snapshot and appends its planner decisions and audit events;a resent snapshot adds no duplicates.
 // returns a HttpError error when the service returns a 400 status code
 // returns a HttpError error when the service returns a 403 status code
 // returns a HttpError error when the service returns a 404 status code
@@ -131,7 +131,7 @@ func (m *TokenFactoryClustersItemSnapshotRequestBuilder) ToGetRequestInformation
 	return requestInfo, nil
 }
 
-// ToPostRequestInformation replaces the cluster's latest snapshot and appends its planner decisions; a resentsnapshot adds no duplicate decisions.
+// ToPostRequestInformation replaces the cluster's latest snapshot and appends its planner decisions and audit events;a resent snapshot adds no duplicates.
 // returns a *RequestInformation when successful
 func (m *TokenFactoryClustersItemSnapshotRequestBuilder) ToPostRequestInformation(ctx context.Context, body i89856fb30cc728ac649e5f2184f35b3dbca9c394c0e717f9e3ad3070b5506e89.SnapshotPushable, requestConfiguration *TokenFactoryClustersItemSnapshotRequestBuilderPostRequestConfiguration) (*i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.RequestInformation, error) {
 	requestInfo := i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.NewRequestInformationWithMethodAndUrlTemplateAndPathParameters(i2ae4187f7daee263371cb1c977df639813ab50ffa529013b7437480d1ec0158f.POST, m.BaseRequestBuilder.UrlTemplate, m.BaseRequestBuilder.PathParameters)

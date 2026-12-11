@@ -378,6 +378,34 @@
         },
         "type": "object"
       },
+      "AuditEvent": {
+        "description": "An audit event (CloudEvents 1.0); its id identifies it within the cluster.",
+        "properties": {
+          "actor": {
+            "description": "Who made the change, as the cluster authenticated them; empty for the spoke's own.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "time"
+        ],
+        "type": "object"
+      },
       "AutoDelete": {
         "properties": {
           "date_threshold": {
@@ -6513,6 +6541,12 @@
           "decisions": {
             "items": {
               "$ref": "#/components/schemas/Decision"
+            },
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
             },
             "type": "array"
           },
@@ -18453,7 +18487,7 @@
         ]
       },
       "post": {
-        "description": "Replaces the cluster's latest snapshot and appends its planner decisions; a resent\nsnapshot adds no duplicate decisions.",
+        "description": "Replaces the cluster's latest snapshot and appends its planner decisions and audit events;\na resent snapshot adds no duplicates.",
         "operationId": "push_snapshot",
         "parameters": [
           {
@@ -18752,6 +18786,107 @@
           }
         ],
         "summary": "List planner decisions",
+        "tags": [
+          "Token Factory"
+        ]
+      }
+    },
+    "/v1/token-factory/events": {
+      "get": {
+        "description": "Newest first; each is the CloudEvent as pushed, with `clusterID` added.",
+        "operationId": "list_events",
+        "parameters": [
+          {
+            "description": "Only this cluster's events.",
+            "in": "query",
+            "name": "cluster",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only events of this CloudEvents type, e.g. `ai.cedana.tokenfactory.key.issued.v1`.",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only events before this instant, for paging back.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "At most this many, 1 to 1000 (default 100).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Audit events, newest first"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "limit out of range"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            },
+            "description": "Server error"
+          }
+        },
+        "security": [
+          {
+            "Token": []
+          }
+        ],
+        "summary": "List audit events",
         "tags": [
           "Token Factory"
         ]

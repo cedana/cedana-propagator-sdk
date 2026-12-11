@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .clusters.clusters_request_builder import ClustersRequestBuilder
     from .decisions.decisions_request_builder import DecisionsRequestBuilder
+    from .events.events_request_builder import EventsRequestBuilder
     from .usage.usage_request_builder import UsageRequestBuilder
 
 class TokenFactoryRequestBuilder(BaseRequestBuilder):
@@ -40,6 +41,15 @@ class TokenFactoryRequestBuilder(BaseRequestBuilder):
         from .decisions.decisions_request_builder import DecisionsRequestBuilder
 
         return DecisionsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def events(self) -> EventsRequestBuilder:
+        """
+        The events property
+        """
+        from .events.events_request_builder import EventsRequestBuilder
+
+        return EventsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def usage(self) -> UsageRequestBuilder:
