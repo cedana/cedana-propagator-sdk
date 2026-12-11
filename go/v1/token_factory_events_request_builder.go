@@ -24,7 +24,7 @@ type TokenFactoryEventsRequestBuilderGetQueryParameters struct {
 	Cluster *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID "uriparametername:\"cluster\""
 	// At most this many, 1 to 1000 (default 100).
 	Limit *int64 "uriparametername:\"limit\""
-	// Only events of this CloudEvents type, e.g. `ai.cedana.tokenfactory.key.issued.v1`.
+	// Only events of these CloudEvents types, comma-separated, e.g.`ai.cedana.tokenfactory.key.issued.v1,ai.cedana.tokenfactory.key.revoked.v1`.
 	Type *string "uriparametername:\"type\""
 }
 

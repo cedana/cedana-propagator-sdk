@@ -88,7 +88,7 @@ class EventsRequestBuilder(BaseRequestBuilder):
         # At most this many, 1 to 1000 (default 100).
         limit: Optional[int] = None
 
-        # Only events of this CloudEvents type, e.g. `ai.cedana.tokenfactory.key.issued.v1`.
+        # Only events of these CloudEvents types, comma-separated, e.g.`ai.cedana.tokenfactory.key.issued.v1,ai.cedana.tokenfactory.key.revoked.v1`.
         type: Optional[str] = None
 
     

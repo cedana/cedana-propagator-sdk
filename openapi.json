@@ -18807,7 +18807,7 @@
             }
           },
           {
-            "description": "Only events of this CloudEvents type, e.g. `ai.cedana.tokenfactory.key.issued.v1`.",
+            "description": "Only events of these CloudEvents types, comma-separated, e.g.\n`ai.cedana.tokenfactory.key.issued.v1,ai.cedana.tokenfactory.key.revoked.v1`.",
             "in": "query",
             "name": "type",
             "required": false,
