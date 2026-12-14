@@ -39,6 +39,12 @@ func (m *TokenFactoryRequestBuilder) Decisions() *TokenFactoryDecisionsRequestBu
 	return NewTokenFactoryDecisionsRequestBuilderInternal(m.BaseRequestBuilder.PathParameters, m.BaseRequestBuilder.RequestAdapter)
 }
 
+// Events the events property
+// returns a *TokenFactoryEventsRequestBuilder when successful
+func (m *TokenFactoryRequestBuilder) Events() *TokenFactoryEventsRequestBuilder {
+	return NewTokenFactoryEventsRequestBuilderInternal(m.BaseRequestBuilder.PathParameters, m.BaseRequestBuilder.RequestAdapter)
+}
+
 // Usage the usage property
 // returns a *TokenFactoryUsageRequestBuilder when successful
 func (m *TokenFactoryRequestBuilder) Usage() *TokenFactoryUsageRequestBuilder {
