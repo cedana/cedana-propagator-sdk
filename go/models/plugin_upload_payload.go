@@ -16,6 +16,8 @@ type PluginUploadPayload struct {
 	build *string
 	// The checksum property
 	checksum *string
+	// Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.
+	metadata_version *string
 	// The repository property
 	repository *string
 	// The version property
@@ -93,6 +95,16 @@ func (m *PluginUploadPayload) GetFieldDeserializers() map[string]func(i878a80d23
 		}
 		return nil
 	}
+	res["metadata_version"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetStringValue()
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			m.SetMetadataVersion(val)
+		}
+		return nil
+	}
 	res["repository"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
 		val, err := n.GetStringValue()
 		if err != nil {
@@ -114,6 +126,12 @@ func (m *PluginUploadPayload) GetFieldDeserializers() map[string]func(i878a80d23
 		return nil
 	}
 	return res
+}
+
+// GetMetadataVersion gets the metadata_version property value. Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.
+// returns a *string when successful
+func (m *PluginUploadPayload) GetMetadataVersion() *string {
+	return m.metadata_version
 }
 
 // GetRepository gets the repository property value. The repository property
@@ -144,6 +162,12 @@ func (m *PluginUploadPayload) Serialize(writer i878a80d2330e89d26896388a3f487eef
 	}
 	{
 		err := writer.WriteStringValue("checksum", m.GetChecksum())
+		if err != nil {
+			return err
+		}
+	}
+	{
+		err := writer.WriteStringValue("metadata_version", m.GetMetadataVersion())
 		if err != nil {
 			return err
 		}
@@ -189,6 +213,11 @@ func (m *PluginUploadPayload) SetChecksum(value *string) {
 	m.checksum = value
 }
 
+// SetMetadataVersion sets the metadata_version property value. Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.
+func (m *PluginUploadPayload) SetMetadataVersion(value *string) {
+	m.metadata_version = value
+}
+
 // SetRepository sets the repository property value. The repository property
 func (m *PluginUploadPayload) SetRepository(value *string) {
 	m.repository = value
@@ -205,11 +234,13 @@ type PluginUploadPayloadable interface {
 	GetArch() *string
 	GetBuild() *string
 	GetChecksum() *string
+	GetMetadataVersion() *string
 	GetRepository() *string
 	GetVersion() *string
 	SetArch(value *string)
 	SetBuild(value *string)
 	SetChecksum(value *string)
+	SetMetadataVersion(value *string)
 	SetRepository(value *string)
 	SetVersion(value *string)
 }

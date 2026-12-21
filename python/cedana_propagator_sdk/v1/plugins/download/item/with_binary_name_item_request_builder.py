@@ -79,10 +79,10 @@ class WithBinary_nameItemRequestBuilder(BaseRequestBuilder):
         # Architecture, e.g. amd64
         arch: Optional[str] = None
 
-        # Build type: alpha|release
+        # Build channel (alpha|release); for optional-group plugins without exact=true, release is preferred when coherent and build is a fallback
         build: Optional[str] = None
 
-        # set to true to fetch with exact repository name and build name
+        # set to true to fetch the exact repository/build key without fallback or plugin-level optional-group coherence gating
         exact: Optional[str] = None
 
         # Exact version match, e.g. 0.9.2

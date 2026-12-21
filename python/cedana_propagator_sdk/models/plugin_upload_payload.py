@@ -15,6 +15,8 @@ class PluginUploadPayload(AdditionalDataHolder, Parsable):
     build: Optional[str] = None
     # The checksum property
     checksum: Optional[str] = None
+    # Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.
+    metadata_version: Optional[str] = None
     # The repository property
     repository: Optional[str] = None
     # The version property
@@ -40,6 +42,7 @@ class PluginUploadPayload(AdditionalDataHolder, Parsable):
             "arch": lambda n : setattr(self, 'arch', n.get_str_value()),
             "build": lambda n : setattr(self, 'build', n.get_str_value()),
             "checksum": lambda n : setattr(self, 'checksum', n.get_str_value()),
+            "metadata_version": lambda n : setattr(self, 'metadata_version', n.get_str_value()),
             "repository": lambda n : setattr(self, 'repository', n.get_str_value()),
             "version": lambda n : setattr(self, 'version', n.get_str_value()),
         }
@@ -56,6 +59,7 @@ class PluginUploadPayload(AdditionalDataHolder, Parsable):
         writer.write_str_value("arch", self.arch)
         writer.write_str_value("build", self.build)
         writer.write_str_value("checksum", self.checksum)
+        writer.write_str_value("metadata_version", self.metadata_version)
         writer.write_str_value("repository", self.repository)
         writer.write_str_value("version", self.version)
         writer.write_additional_data_value(self.additional_data)

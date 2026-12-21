@@ -4536,6 +4536,13 @@
               "null"
             ]
           },
+          "metadata_version": {
+            "description": "Optional real build version to stamp in `x-amz-meta-version` when uploading to a\nmutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "repository": {
             "type": "string"
           },
@@ -14019,7 +14026,7 @@
             }
           },
           {
-            "description": "Build type: alpha|release",
+            "description": "Build channel (alpha|release); for optional-group plugins without exact=true, release is preferred when coherent and build is a fallback",
             "in": "query",
             "name": "build",
             "required": false,
@@ -14028,7 +14035,7 @@
             }
           },
           {
-            "description": "set to true to fetch with exact repository name and build name",
+            "description": "set to true to fetch the exact repository/build key without fallback or plugin-level optional-group coherence gating",
             "in": "query",
             "name": "exact",
             "required": false,
@@ -14067,7 +14074,7 @@
                 }
               }
             },
-            "description": "Plugin binary not found"
+            "description": "Plugin binary not found or excluded from coherent optional-group channel"
           },
           "4XX": {
             "content": {

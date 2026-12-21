@@ -18,9 +18,9 @@ type PluginsDownloadWithBinary_nameItemRequestBuilder struct {
 type PluginsDownloadWithBinary_nameItemRequestBuilderGetQueryParameters struct {
 	// Architecture, e.g. amd64
 	Arch *string "uriparametername:\"arch\""
-	// Build type: alpha|release
+	// Build channel (alpha|release); for optional-group plugins without exact=true, release is preferred when coherent and build is a fallback
 	Build *string "uriparametername:\"build\""
-	// set to true to fetch with exact repository name and build name
+	// set to true to fetch the exact repository/build key without fallback or plugin-level optional-group coherence gating
 	Exact *string "uriparametername:\"exact\""
 	// Exact version match, e.g. 0.9.2
 	Version *string "uriparametername:\"version\""
