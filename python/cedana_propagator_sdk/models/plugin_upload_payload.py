@@ -15,7 +15,7 @@ class PluginUploadPayload(AdditionalDataHolder, Parsable):
     build: Optional[str] = None
     # The checksum property
     checksum: Optional[str] = None
-    # Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.
+    # Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted or blank.Because the presigned PUT URL signs the `x-amz-meta-version` header, publishers that setthis field must send the same value in the S3 PUT `x-amz-meta-version` header.
     metadata_version: Optional[str] = None
     # The repository property
     repository: Optional[str] = None

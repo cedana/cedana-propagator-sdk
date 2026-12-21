@@ -4537,7 +4537,7 @@
             ]
           },
           "metadata_version": {
-            "description": "Optional real build version to stamp in `x-amz-meta-version` when uploading to a\nmutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.",
+            "description": "Optional real build version to stamp in `x-amz-meta-version` when uploading to a\nmutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted or blank.\nBecause the presigned PUT URL signs the `x-amz-meta-version` header, publishers that set\nthis field must send the same value in the S3 PUT `x-amz-meta-version` header.",
             "type": [
               "string",
               "null"

@@ -16,7 +16,7 @@ type PluginUploadPayload struct {
 	build *string
 	// The checksum property
 	checksum *string
-	// Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.
+	// Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted or blank.Because the presigned PUT URL signs the `x-amz-meta-version` header, publishers that setthis field must send the same value in the S3 PUT `x-amz-meta-version` header.
 	metadata_version *string
 	// The repository property
 	repository *string
@@ -128,7 +128,7 @@ func (m *PluginUploadPayload) GetFieldDeserializers() map[string]func(i878a80d23
 	return res
 }
 
-// GetMetadataVersion gets the metadata_version property value. Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.
+// GetMetadataVersion gets the metadata_version property value. Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted or blank.Because the presigned PUT URL signs the `x-amz-meta-version` header, publishers that setthis field must send the same value in the S3 PUT `x-amz-meta-version` header.
 // returns a *string when successful
 func (m *PluginUploadPayload) GetMetadataVersion() *string {
 	return m.metadata_version
@@ -213,7 +213,7 @@ func (m *PluginUploadPayload) SetChecksum(value *string) {
 	m.checksum = value
 }
 
-// SetMetadataVersion sets the metadata_version property value. Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted.
+// SetMetadataVersion sets the metadata_version property value. Optional real build version to stamp in `x-amz-meta-version` when uploading to amutable alias key such as `latest-<slurm>`. Defaults to `version` when omitted or blank.Because the presigned PUT URL signs the `x-amz-meta-version` header, publishers that setthis field must send the same value in the S3 PUT `x-amz-meta-version` header.
 func (m *PluginUploadPayload) SetMetadataVersion(value *string) {
 	m.metadata_version = value
 }
