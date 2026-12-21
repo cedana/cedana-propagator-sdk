@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from uuid import UUID
 
 if TYPE_CHECKING:
+    from .audit_event import AuditEvent
     from .decision import Decision
     from .snapshot_push_checkpoints import SnapshotPush_checkpoints
     from .snapshot_push_flow import SnapshotPush_flow
@@ -31,6 +32,8 @@ class SnapshotPush(AdditionalDataHolder, Parsable):
     cluster_i_d: Optional[UUID] = None
     # The decisions property
     decisions: Optional[list[Decision]] = None
+    # The events property
+    events: Optional[list[AuditEvent]] = None
     # The flow property
     flow: Optional[list[SnapshotPush_flow]] = None
     # The generatedAt property
@@ -66,6 +69,7 @@ class SnapshotPush(AdditionalDataHolder, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .audit_event import AuditEvent
         from .decision import Decision
         from .snapshot_push_checkpoints import SnapshotPush_checkpoints
         from .snapshot_push_flow import SnapshotPush_flow
@@ -76,6 +80,7 @@ class SnapshotPush(AdditionalDataHolder, Parsable):
         from .snapshot_push_rollouts import SnapshotPush_rollouts
         from .snapshot_push_workloads import SnapshotPush_workloads
 
+        from .audit_event import AuditEvent
         from .decision import Decision
         from .snapshot_push_checkpoints import SnapshotPush_checkpoints
         from .snapshot_push_flow import SnapshotPush_flow
@@ -90,6 +95,7 @@ class SnapshotPush(AdditionalDataHolder, Parsable):
             "checkpoints": lambda n : setattr(self, 'checkpoints', n.get_collection_of_object_values(SnapshotPush_checkpoints)),
             "clusterID": lambda n : setattr(self, 'cluster_i_d', n.get_uuid_value()),
             "decisions": lambda n : setattr(self, 'decisions', n.get_collection_of_object_values(Decision)),
+            "events": lambda n : setattr(self, 'events', n.get_collection_of_object_values(AuditEvent)),
             "flow": lambda n : setattr(self, 'flow', n.get_collection_of_object_values(SnapshotPush_flow)),
             "generatedAt": lambda n : setattr(self, 'generated_at', n.get_datetime_value()),
             "gpus": lambda n : setattr(self, 'gpus', n.get_collection_of_object_values(SnapshotPush_gpus)),
@@ -113,6 +119,7 @@ class SnapshotPush(AdditionalDataHolder, Parsable):
         writer.write_collection_of_object_values("checkpoints", self.checkpoints)
         writer.write_uuid_value("clusterID", self.cluster_i_d)
         writer.write_collection_of_object_values("decisions", self.decisions)
+        writer.write_collection_of_object_values("events", self.events)
         writer.write_collection_of_object_values("flow", self.flow)
         writer.write_datetime_value("generatedAt", self.generated_at)
         writer.write_collection_of_object_values("gpus", self.gpus)

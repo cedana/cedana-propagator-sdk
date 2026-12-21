@@ -19,6 +19,8 @@ type SnapshotPush struct {
 	clusterID *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID
 	// The decisions property
 	decisions []Decisionable
+	// The events property
+	events []AuditEventable
 	// The flow property
 	flow []SnapshotPush_flowable
 	// The generatedAt property
@@ -76,6 +78,12 @@ func (m *SnapshotPush) GetDecisions() []Decisionable {
 	return m.decisions
 }
 
+// GetEvents gets the events property value. The events property
+// returns a []AuditEventable when successful
+func (m *SnapshotPush) GetEvents() []AuditEventable {
+	return m.events
+}
+
 // GetFieldDeserializers the deserialization information for the current model
 // returns a map[string]func(i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error when successful
 func (m *SnapshotPush) GetFieldDeserializers() map[string]func(i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
@@ -119,6 +127,22 @@ func (m *SnapshotPush) GetFieldDeserializers() map[string]func(i878a80d2330e89d2
 				}
 			}
 			m.SetDecisions(res)
+		}
+		return nil
+	}
+	res["events"] = func(n i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.ParseNode) error {
+		val, err := n.GetCollectionOfObjectValues(CreateAuditEventFromDiscriminatorValue)
+		if err != nil {
+			return err
+		}
+		if val != nil {
+			res := make([]AuditEventable, len(val))
+			for i, v := range val {
+				if v != nil {
+					res[i] = v.(AuditEventable)
+				}
+			}
+			m.SetEvents(res)
 		}
 		return nil
 	}
@@ -343,6 +367,18 @@ func (m *SnapshotPush) Serialize(writer i878a80d2330e89d26896388a3f487eef27b0a0e
 			return err
 		}
 	}
+	if m.GetEvents() != nil {
+		cast := make([]i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.Parsable, len(m.GetEvents()))
+		for i, v := range m.GetEvents() {
+			if v != nil {
+				cast[i] = v.(i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.Parsable)
+			}
+		}
+		err := writer.WriteCollectionOfObjectValues("events", cast)
+		if err != nil {
+			return err
+		}
+	}
 	if m.GetFlow() != nil {
 		cast := make([]i878a80d2330e89d26896388a3f487eef27b0a0e6c010c493bf80be1452208f91.Parsable, len(m.GetFlow()))
 		for i, v := range m.GetFlow() {
@@ -468,6 +504,11 @@ func (m *SnapshotPush) SetDecisions(value []Decisionable) {
 	m.decisions = value
 }
 
+// SetEvents sets the events property value. The events property
+func (m *SnapshotPush) SetEvents(value []AuditEventable) {
+	m.events = value
+}
+
 // SetFlow sets the flow property value. The flow property
 func (m *SnapshotPush) SetFlow(value []SnapshotPush_flowable) {
 	m.flow = value
@@ -519,6 +560,7 @@ type SnapshotPushable interface {
 	GetCheckpoints() []SnapshotPush_checkpointsable
 	GetClusterID() *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID
 	GetDecisions() []Decisionable
+	GetEvents() []AuditEventable
 	GetFlow() []SnapshotPush_flowable
 	GetGeneratedAt() *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time
 	GetGpus() []SnapshotPush_gpusable
@@ -531,6 +573,7 @@ type SnapshotPushable interface {
 	SetCheckpoints(value []SnapshotPush_checkpointsable)
 	SetClusterID(value *i561e97a8befe7661a44c8f54600992b4207a3a0cf6770e5559949bc276de2e22.UUID)
 	SetDecisions(value []Decisionable)
+	SetEvents(value []AuditEventable)
 	SetFlow(value []SnapshotPush_flowable)
 	SetGeneratedAt(value *i336074805fc853987abe6f7fe3ad97a6a6f3077a16391fec744f671a015fbd7e.Time)
 	SetGpus(value []SnapshotPush_gpusable)

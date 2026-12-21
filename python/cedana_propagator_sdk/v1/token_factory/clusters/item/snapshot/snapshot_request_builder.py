@@ -54,7 +54,7 @@ class SnapshotRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: SnapshotPush, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
         """
-        Replaces the cluster's latest snapshot and appends its planner decisions; a resentsnapshot adds no duplicate decisions.
+        Replaces the cluster's latest snapshot and appends its planner decisions and audit events;a resent snapshot adds no duplicates.
         param body: What a spoke pushes every minute. Array elements are opaque apart from the fieldsthe summary and the decision log read; unknown fields are kept in the stored body.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: None
@@ -91,7 +91,7 @@ class SnapshotRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: SnapshotPush, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Replaces the cluster's latest snapshot and appends its planner decisions; a resentsnapshot adds no duplicate decisions.
+        Replaces the cluster's latest snapshot and appends its planner decisions and audit events;a resent snapshot adds no duplicates.
         param body: What a spoke pushes every minute. Array elements are opaque apart from the fieldsthe summary and the decision log read; unknown fields are kept in the stored body.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
